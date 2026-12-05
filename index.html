@@ -6,581 +6,116 @@
   <title>BerksWeb - Bedava Oyun Store</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    }
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+    body { background: #0b0e14; color: #fff; min-height: 100vh; display: flex; flex-direction: column; }
+    header { background: #131823; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #1f293a; }
+    .logo { font-size: 20px; font-weight: 800; color: #38bdf8; display: flex; align-items: center; gap: 8px; }
+    .logo span { font-size: 11px; background: #10b981; color: #fff; padding: 2px 7px; border-radius: 10px; }
+    .auth-box { display: flex; align-items: center; gap: 10px; }
+    .btn-google { background: #fff; color: #111827; border: none; padding: 8px 14px; border-radius: 8px; font-weight: 700; font-size: 13px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+    .user-info { display: none; align-items: center; gap: 8px; background: #1c2433; padding: 5px 10px; border-radius: 20px; font-size: 13px; }
+    .user-info img { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; }
+    .btn-logout { background: #ef4444; color: #fff; border: none; padding: 4px 9px; border-radius: 6px; font-size: 12px; cursor: pointer; font-weight: 700; }
 
-    body {
-      background-color: #0b0e14;
-      color: #ffffff;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-    }
+    .categories { display: flex; gap: 10px; padding: 16px 20px; overflow-x: auto; }
+    .cat-btn { background: #161d2b; color: #9ca3af; border: 1px solid #263147; padding: 10px 16px; border-radius: 10px; font-size: 14px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+    .cat-btn.active { background: #2563eb; color: #fff; border-color: #3b82f6; }
 
-    /* Üst Menü / Header */
-    header {
-      background: #131823;
-      padding: 15px 25px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-bottom: 1px solid #1f293a;
-      position: sticky;
-      top: 0;
-      z-index: 100;
-    }
+    main { padding: 10px 20px 30px; max-width: 1200px; width: 100%; margin: 0 auto; flex: 1; }
+    .section-title { font-size: 18px; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+    .games-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 18px; }
 
-    .logo {
-      font-size: 24px;
-      font-weight: 800;
-      letter-spacing: 1px;
-      background: linear-gradient(90deg, #00d2ff, #3a7bd5);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
+    .game-card { position: relative; min-height: 270px; border-radius: 14px; overflow: hidden; border: 1px solid #2d3748; background-color: #161d2b; background-size: cover; background-position: center; display: flex; align-items: flex-end; }
+    .card-overlay { width: 100%; height: 100%; padding: 18px; background: linear-gradient(to top, rgba(9,13,22,0.96) 35%, rgba(9,13,22,0.55) 100%); display: flex; flex-direction: column; justify-content: space-between; }
+    .card-top { display: flex; justify-content: space-between; align-items: center; }
+    .badge { padding: 4px 10px; border-radius: 7px; font-size: 12px; font-weight: 700; background: rgba(37,99,235,0.25); border: 1px solid #3b82f6; color: #93c5fd; }
+    .badge.free { background: #10b981; border-color: #10b981; color: #fff; }
 
-    .logo span {
-      font-size: 12px;
-      background: #10b981;
-      -webkit-text-fill-color: #fff;
-      padding: 2px 8px;
-      border-radius: 12px;
-      font-weight: 700;
-    }
+    .game-title { font-size: 21px; font-weight: 800; margin-bottom: 4px; }
+    .game-desc { font-size: 13px; color: #cbd5e1; margin-bottom: 10px; }
 
-    /* Google Giriş & Profil Alanı */
-    .auth-box {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
+    .countdown-wrap { background: rgba(15,23,42,0.92); border: 1px solid #334155; border-radius: 10px; padding: 10px; margin-bottom: 10px; text-align: center; }
+    .countdown-label { font-size: 12px; color: #94a3b8; margin-bottom: 6px; }
+    .countdown-row { display: flex; justify-content: center; align-items: center; gap: 8px; font-weight: 800; }
+    .cd-box { background: #1e293b; border: 1px solid #3b82f6; border-radius: 7px; padding: 5px 10px; min-width: 58px; }
+    .cd-num { display: block; font-size: 17px; color: #38bdf8; }
+    .cd-unit { display: block; font-size: 10px; color: #cbd5e1; }
 
-    .btn-google {
-      background: #ffffff;
-      color: #1f2937;
-      border: none;
-      padding: 9px 16px;
-      border-radius: 8px;
-      font-weight: 600;
-      font-size: 14px;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      transition: 0.2s;
-    }
+    .link-row { display: flex; justify-content: space-between; align-items: center; background: rgba(15,23,42,0.9); border: 1px solid #334155; border-radius: 9px; padding: 9px 12px; margin-top: 7px; }
+    .link-btn { color: #38bdf8; font-weight: 800; font-size: 14px; text-decoration: underline; background: none; border: none; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+    .link-btn.locked { color: #64748b; text-decoration: none; cursor: not-allowed; }
 
-    .btn-google:hover {
-      background: #e5e7eb;
-      transform: translateY(-1px);
-    }
+    .empty-box { grid-column: 1 / -1; text-align: center; padding: 45px 15px; background: #131823; border-radius: 14px; border: 1px dashed #2d3748; color: #94a3b8; }
 
-    .user-info {
-      display: none;
-      align-items: center;
-      gap: 10px;
-      background: #1c2433;
-      padding: 5px 12px;
-      border-radius: 25px;
-      border: 1px solid #2e3b52;
-    }
+    .modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 999; justify-content: center; align-items: center; padding: 16px; }
+    .modal-card { background: #161e2e; border: 1px solid #334155; border-radius: 14px; padding: 24px; max-width: 380px; width: 100%; text-align: center; }
+    .modal-card h3 { margin: 10px 0 8px; font-size: 19px; }
+    .modal-card p { font-size: 13px; color: #94a3b8; margin-bottom: 18px; }
+    .modal-btns { display: flex; gap: 10px; justify-content: center; }
+    .btn-cancel { background: #334155; color: #fff; border: none; padding: 8px 14px; border-radius: 8px; cursor: pointer; font-weight: 700; }
 
-    .user-info img {
-      width: 30px;
-      height: 30px;
-      border-radius: 50%;
-    }
-
-    .user-info span {
-      font-size: 13px;
-      font-weight: 600;
-      max-width: 120px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .btn-logout {
-      background: #ef4444;
-      color: white;
-      border: none;
-      padding: 5px 10px;
-      border-radius: 6px;
-      font-size: 12px;
-      cursor: pointer;
-      font-weight: 600;
-    }
-
-    /* Kategori Sekmeleri */
-    .categories-wrapper {
-      padding: 20px 25px 10px;
-      overflow-x: auto;
-    }
-
-    .categories {
-      display: flex;
-      gap: 12px;
-      min-width: max-content;
-    }
-
-    .cat-btn {
-      background: #161d2b;
-      color: #9ca3af;
-      border: 1px solid #263147;
-      padding: 12px 20px;
-      border-radius: 12px;
-      font-size: 15px;
-      font-weight: 600;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      transition: all 0.25s ease;
-    }
-
-    .cat-btn i {
-      font-size: 18px;
-    }
-
-    .cat-btn:hover {
-      background: #1e283b;
-      color: #fff;
-    }
-
-    .cat-btn.active {
-      background: linear-gradient(135deg, #2563eb, #1d4ed8);
-      color: #ffffff;
-      border-color: #3b82f6;
-      box-shadow: 0 4px 15px rgba(37, 99, 235, 0.4);
-    }
-
-    /* Ana İçerik / Oyun Kartları */
-    main {
-      padding: 20px 25px;
-      flex: 1;
-      max-width: 1300px;
-      width: 100%;
-      margin: 0 auto;
-    }
-
-    .section-title {
-      font-size: 20px;
-      margin-bottom: 20px;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      color: #e2e8f0;
-    }
-
-    .games-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-      gap: 20px;
-    }
-
-    /* Oyun Kartı */
-    .game-card {
-      position: relative;
-      min-height: 280px;
-      border-radius: 16px;
-      overflow: hidden;
-      border: 1px solid #2d3748;
-      background-color: #1a202c;
-      background-size: cover;
-      background-position: center;
-      display: flex;
-      flex-direction: column;
-      justify-content: flex-end;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
-      transition: transform 0.3s ease;
-    }
-
-    .game-card:hover {
-      transform: translateY(-5px);
-      border-color: #3b82f6;
-    }
-
-    .card-overlay {
-      background: linear-gradient(to top, rgba(9, 13, 22, 0.97) 30%, rgba(9, 13, 22, 0.65) 75%, rgba(9, 13, 22, 0.15) 100%);
-      padding: 20px;
-      width: 100%;
-      height: 100%;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .card-badges {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .badge-platform {
-      background: rgba(59, 130, 246, 0.22);
-      border: 1px solid #3b82f6;
-      color: #93c5fd;
-      padding: 4px 10px;
-      border-radius: 8px;
-      font-size: 12px;
-      font-weight: 700;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      backdrop-filter: blur(4px);
-    }
-
-    .badge-platform.android-badge {
-      background: rgba(16, 185, 129, 0.2);
-      border-color: #10b981;
-      color: #34d399;
-    }
-
-    .badge-free {
-      background: #2563eb;
-      color: #fff;
-      padding: 4px 10px;
-      border-radius: 8px;
-      font-size: 12px;
-      font-weight: 700;
-    }
-
-    .card-bottom h3 {
-      font-size: 22px;
-      font-weight: 800;
-      margin-bottom: 6px;
-      text-shadow: 0 2px 4px rgba(0,0,0,0.8);
-    }
-
-    .card-bottom p {
-      font-size: 13px;
-      color: #cbd5e1;
-      margin-bottom: 12px;
-    }
-
-    /* Geri Sayım Kutusu: Gün | Saat | Saniye */
-    .countdown-box {
-      background: rgba(15, 23, 42, 0.92);
-      border: 1px solid #334155;
-      border-radius: 12px;
-      padding: 12px;
-      margin-bottom: 12px;
-    }
-
-    .countdown-heading {
-      font-size: 12px;
-      color: #94a3b8;
-      margin-bottom: 8px;
-      text-align: center;
-      font-weight: 600;
-    }
-
-    .countdown-clock {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-    }
-
-    .time-unit {
-      background: #1e293b;
-      border: 1px solid #3b82f6;
-      border-radius: 8px;
-      padding: 6px 10px;
-      min-width: 64px;
-      text-align: center;
-    }
-
-    .time-val {
-      display: block;
-      font-size: 18px;
-      font-weight: 800;
-      color: #38bdf8;
-    }
-
-    .time-lbl {
-      display: block;
-      font-size: 11px;
-      color: #cbd5e1;
-      margin-top: 2px;
-    }
-
-    .time-sep {
-      font-size: 18px;
-      font-weight: 800;
-      color: #64748b;
-    }
-
-    .unlocked-banner {
-      background: rgba(16, 185, 129, 0.2);
-      border: 1px solid #10b981;
-      color: #34d399;
-      border-radius: 10px;
-      padding: 10px;
-      text-align: center;
-      font-size: 13px;
-      font-weight: 700;
-      margin-bottom: 12px;
-    }
-
-    /* İndirme Satırları */
-    .links-stack {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .download-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      background: rgba(15, 23, 42, 0.88);
-      padding: 10px 14px;
-      border-radius: 10px;
-      border: 1px solid #334155;
-    }
-
-    .download-label {
-      font-size: 13px;
-      color: #cbd5e1;
-      font-weight: 600;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .store-link {
-      color: #38bdf8;
-      font-weight: 800;
-      font-size: 14px;
-      text-decoration: underline;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      transition: 0.2s;
-    }
-
-    .store-link:hover:not(.locked-link) {
-      color: #7dd3fc;
-      text-shadow: 0 0 8px rgba(56, 189, 248, 0.6);
-    }
-
-    .store-link.locked-link {
-      color: #64748b;
-      text-decoration: none;
-      cursor: not-allowed;
-    }
-
-    .empty-state {
-      grid-column: 1 / -1;
-      text-align: center;
-      padding: 60px 20px;
-      background: #131823;
-      border-radius: 16px;
-      border: 1px dashed #2d3748;
-      color: #94a3b8;
-    }
-
-    .empty-state i {
-      font-size: 40px;
-      margin-bottom: 12px;
-      color: #475569;
-    }
-
-    /* Uyarı Modalı */
-    .modal-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.78);
-      backdrop-filter: blur(5px);
-      z-index: 999;
-      justify-content: center;
-      align-items: center;
-      padding: 20px;
-    }
-
-    .modal-box {
-      background: #161e2e;
-      border: 1px solid #334155;
-      border-radius: 16px;
-      padding: 28px;
-      max-width: 400px;
-      width: 100%;
-      text-align: center;
-      box-shadow: 0 20px 40px rgba(0,0,0,0.6);
-    }
-
-    .modal-box i.lock-icon {
-      font-size: 42px;
-      color: #f59e0b;
-      margin-bottom: 14px;
-    }
-
-    .modal-box h2 {
-      font-size: 20px;
-      margin-bottom: 10px;
-    }
-
-    .modal-box p {
-      font-size: 14px;
-      color: #94a3b8;
-      margin-bottom: 22px;
-      line-height: 1.5;
-    }
-
-    .modal-actions {
-      display: flex;
-      gap: 10px;
-      justify-content: center;
-    }
-
-    .btn-close-modal {
-      background: #334155;
-      color: #fff;
-      border: none;
-      padding: 10px 16px;
-      border-radius: 8px;
-      cursor: pointer;
-      font-weight: 600;
-    }
-
-    /* Mobil Debug Konsolu */
-    #debug-toggle {
-      position: fixed;
-      bottom: 12px;
-      right: 12px;
-      background: #1e293b;
-      color: #38bdf8;
-      border: 1px solid #38bdf8;
-      padding: 6px 10px;
-      border-radius: 8px;
-      font-size: 11px;
-      cursor: pointer;
-      z-index: 1000;
-    }
-
-    #debug-console {
-      display: none;
-      position: fixed;
-      bottom: 45px;
-      right: 12px;
-      width: 320px;
-      max-height: 180px;
-      overflow-y: auto;
-      background: rgba(10, 15, 25, 0.95);
-      border: 1px solid #334155;
-      border-radius: 8px;
-      padding: 10px;
-      font-family: monospace;
-      font-size: 11px;
-      color: #10b981;
-      z-index: 1000;
-    }
+    #dbg-btn { position: fixed; bottom: 10px; right: 10px; background: #1e293b; color: #38bdf8; border: 1px solid #38bdf8; padding: 5px 9px; border-radius: 7px; font-size: 11px; cursor: pointer; z-index: 1000; }
+    #dbg-box { display: none; position: fixed; bottom: 42px; right: 10px; width: 300px; max-height: 160px; overflow-y: auto; background: #090d16; border: 1px solid #334155; border-radius: 8px; padding: 8px; font-family: monospace; font-size: 11px; color: #34d399; z-index: 1000; }
   </style>
 </head>
 <body>
 
-  <!-- Üst Menü -->
   <header>
-    <div class="logo">
-      <i class="fa-solid fa-gamepad"></i> BerksWeb <span>BEDAVA STORE</span>
-    </div>
-
+    <div class="logo"><i class="fa-solid fa-gamepad"></i> BerksWeb <span>STORE</span></div>
     <div class="auth-box">
-      <button id="loginBtn" class="btn-google">
-        <i class="fa-brands fa-google" style="color:#ea4335;"></i> Google ile Giriş Yap
-      </button>
-
+      <button type="button" id="loginBtn" class="btn-google"><i class="fa-brands fa-google" style="color:#ea4335;"></i> Google Giriş</button>
       <div id="userInfo" class="user-info">
-        <img id="userAvatar" src="" alt="Profil">
-        <span id="userName">Kullanıcı</span>
-        <button id="logoutBtn" class="btn-logout">Çıkış</button>
+        <img id="userImg" src="" alt="avatar">
+        <span id="userName"></span>
+        <button type="button" id="logoutBtn" class="btn-logout">Çıkış</button>
       </div>
     </div>
   </header>
 
-  <!-- Kategoriler -->
-  <div class="categories-wrapper">
-    <div class="categories" id="categoryBar">
-      <button class="cat-btn active" data-cat="ps5">
-        <i class="fa-brands fa-playstation"></i> PS5
-      </button>
-      <button class="cat-btn" data-cat="ps4">
-        <i class="fa-brands fa-playstation"></i> PS4
-      </button>
-      <button class="cat-btn" data-cat="ps3">
-        <i class="fa-brands fa-playstation"></i> PS3
-      </button>
-      <button class="cat-btn" data-cat="android">
-        <i class="fa-brands fa-android" style="color:#3ddc84;"></i>
-        <i class="fa-solid fa-mobile-screen-button"></i> Mobile Android
-      </button>
-      <button class="cat-btn" data-cat="ios">
-        <i class="fa-brands fa-apple"></i>
-        <i class="fa-solid fa-mobile-screen-button"></i> Mobile iOS
-      </button>
-    </div>
-  </div>
+  <nav class="categories" id="catNav">
+    <button type="button" class="cat-btn active" data-cat="ps5"><i class="fa-brands fa-playstation"></i> PS5</button>
+    <button type="button" class="cat-btn" data-cat="ps4"><i class="fa-brands fa-playstation"></i> PS4</button>
+    <button type="button" class="cat-btn" data-cat="ps3"><i class="fa-brands fa-playstation"></i> PS3</button>
+    <button type="button" class="cat-btn" data-cat="android"><i class="fa-brands fa-android" style="color:#3ddc84;"></i> <i class="fa-solid fa-mobile-screen-button"></i> Mobile Android</button>
+    <button type="button" class="cat-btn" data-cat="ios"><i class="fa-brands fa-apple"></i> <i class="fa-solid fa-mobile-screen-button"></i> Mobile iOS</button>
+  </nav>
 
-  <!-- Oyun Listesi Alanı -->
   <main>
-    <h2 class="section-title" id="sectionTitle">
-      <i class="fa-brands fa-playstation"></i> PS5 Oyunları
-    </h2>
-
-    <div class="games-grid" id="gamesGrid"></div>
+    <h2 class="section-title" id="secTitle"><i class="fa-brands fa-playstation"></i> PS5</h2>
+    <div class="games-grid" id="grid"></div>
   </main>
 
-  <!-- Giriş Zorunluluğu Uyarı Penceresi -->
-  <div class="modal-backdrop" id="authModal">
-    <div class="modal-box">
-      <i class="fa-solid fa-lock lock-icon"></i>
-      <h2>Üyelere Özel İndirme</h2>
-      <p id="modalDesc">İndirme linkine erişebilmek için önce Google hesabınla giriş yapmalısın.</p>
-      <div class="modal-actions">
-        <button class="btn-close-modal" id="closeModalBtn">Kapat</button>
-        <button class="btn-google" id="modalLoginBtn">
-          <i class="fa-brands fa-google" style="color:#ea4335;"></i> Google ile Giriş Yap
-        </button>
+  <div class="modal-bg" id="modal">
+    <div class="modal-card">
+      <i class="fa-solid fa-lock" style="font-size:34px;color:#f59e0b;"></i>
+      <h3>Giriş Gerekli</h3>
+      <p>Linkleri açmak için Google hesabınla giriş yapmalısın.</p>
+      <div class="modal-btns">
+        <button type="button" id="cancelModal" class="btn-cancel">Kapat</button>
+        <button type="button" id="modalLogin" class="btn-google"><i class="fa-brands fa-google" style="color:#ea4335;"></i> Google Giriş</button>
       </div>
     </div>
   </div>
 
-  <!-- Mobil Test İçin Log Konsolu -->
-  <button id="debug-toggle">Log</button>
-  <div id="debug-console"></div>
+  <button type="button" id="dbg-btn">Log</button>
+  <div id="dbg-box"></div>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
     import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-analytics.js";
-    import {
-      getAuth,
-      GoogleAuthProvider,
-      signInWithPopup,
-      signOut,
-      onAuthStateChanged
-    } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+    import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 
-    const debugConsole = document.getElementById("debug-console");
-    document.getElementById("debug-toggle").onclick = () => {
-      debugConsole.style.display = debugConsole.style.display === "block" ? "none" : "block";
+    const dbgBtn = document.getElementById("dbg-btn");
+    const dbgBox = document.getElementById("dbg-box");
+    dbgBtn.addEventListener("click", () => {
+      dbgBox.style.display = dbgBox.style.display === "block" ? "none" : "block";
+    });
+    const log = (m) => {
+      const d = document.createElement("div");
+      d.textContent = m;
+      dbgBox.appendChild(d);
+      dbgBox.scrollTop = dbgBox.scrollHeight;
     };
-    function log(msg) {
-      const line = document.createElement("div");
-      line.textContent = `[${new Date().toLocaleTimeString()}] ${msg}`;
-      debugConsole.appendChild(line);
-      debugConsole.scrollTop = debugConsole.scrollHeight;
-    }
 
     const firebaseConfig = {
       apiKey: "AIzaSyAEL-EZg5Dwb0lPnTK-4vWJJrHg0p_xxHQ",
@@ -593,29 +128,26 @@
     };
 
     const app = initializeApp(firebaseConfig);
-    const analytics = getAnalytics(app);
+    try { getAnalytics(app); } catch (_) {}
     const auth = getAuth(app);
     const provider = new GoogleAuthProvider();
 
-    let currentUser = null;
-    let activeCategory = "ps5";
+    let user = null;
+    let currentCat = "ps5";
+    const unlockTime = new Date("2026-12-08T14:10:00+04:00").getTime();
 
-    // Açılış Zamanı: 8 Dekabr 2026 14:10 (+04:00)
-    const GTAVI_UNLOCK_MS = new Date("2026-12-08T14:10:00+04:00").getTime();
-
-    const gamesData = {
+    const data = {
       ps5: [
         {
-          id: "gtavi-ps5",
+          id: "gtavi",
           title: "Grand Theft Auto VI",
-          desc: "PS5 Sürümü — Açılış: 8 Dekabr 2026 14:10",
-          platformBadge: '<i class="fa-brands fa-playstation"></i> PS5',
-          platformClass: "",
-          bgImage: "img/GTAVI.png",
-          unlockAtMs: GTAVI_UNLOCK_MS,
+          desc: "8 Dekabr 2026 14:10 açılış",
+          tag: "PS5",
+          img: "img/GTAVI.png",
+          timer: unlockTime,
           links: [
-            { label: "Oyun 🎮", url: "https://vik1ngf1le.online/f/yS718PNbbC" },
-            { label: "Kstuff", url: "https://github.com/EchoStretch/kstuff-ng/releases/tag/v1.04" }
+            { text: "Oyun 🎮", url: "https://vik1ngf1le.online/f/yS718PNbbC" },
+            { text: "Kstuff", url: "https://github.com/EchoStretch/kstuff-ng/releases/tag/v1.04" }
           ]
         }
       ],
@@ -623,137 +155,184 @@
       ps3: [],
       android: [
         {
-          id: "gta5-android",
+          id: "gta5",
           title: "GTA 5",
-          desc: "Android Lite Five Star Port (UnpackGames)",
-          platformBadge: '<i class="fa-brands fa-android"></i> <i class="fa-solid fa-mobile-screen"></i> Android',
-          platformClass: "android-badge",
-          bgImage: "img/AndroidGTA5.png",
-          unlockAtMs: null,
+          desc: "Mobile Android sürümü",
+          tag: "Android",
+          img: "img/AndroidGTA5.png",
+          timer: null,
           links: [
-            { label: "DataNodes", url: "https://datanodes.to/qgdyxzkuk8cz/GTA5-lite-five-star-port-android-unpackgames.com.7z" }
+            { text: "DataNodes", url: "https://datanodes.to/qgdyxzkuk8cz/GTA5-lite-five-star-port-android-unpackgames.com.7z" }
           ]
         }
       ],
       ios: []
     };
 
-    const categoryMeta = {
-      ps5: { label: "PS5 Oyunları", icon: '<i class="fa-brands fa-playstation"></i>' },
-      ps4: { label: "PS4 Oyunları", icon: '<i class="fa-brands fa-playstation"></i>' },
-      ps3: { label: "PS3 Oyunları", icon: '<i class="fa-brands fa-playstation"></i>' },
-      android: { label: "Mobile Android Oyunları", icon: '<i class="fa-brands fa-android" style="color:#3ddc84;"></i> <i class="fa-solid fa-mobile-screen-button"></i>' },
-      ios: { label: "Mobile iOS Oyunları", icon: '<i class="fa-brands fa-apple"></i> <i class="fa-solid fa-mobile-screen-button"></i>' }
+    const titles = {
+      ps5: '<i class="fa-brands fa-playstation"></i> PS5',
+      ps4: '<i class="fa-brands fa-playstation"></i> PS4',
+      ps3: '<i class="fa-brands fa-playstation"></i> PS3',
+      android: '<i class="fa-brands fa-android" style="color:#3ddc84;"></i> <i class="fa-solid fa-mobile-screen-button"></i> Mobile Android',
+      ios: '<i class="fa-brands fa-apple"></i> <i class="fa-solid fa-mobile-screen-button"></i> Mobile iOS'
     };
 
+    const grid = document.getElementById("grid");
+    const secTitle = document.getElementById("secTitle");
     const loginBtn = document.getElementById("loginBtn");
     const logoutBtn = document.getElementById("logoutBtn");
     const userInfo = document.getElementById("userInfo");
-    const userAvatar = document.getElementById("userAvatar");
+    const userImg = document.getElementById("userImg");
     const userName = document.getElementById("userName");
-    const gamesGrid = document.getElementById("gamesGrid");
-    const sectionTitle = document.getElementById("sectionTitle");
-    const authModal = document.getElementById("authModal");
-    const closeModalBtn = document.getElementById("closeModalBtn");
-    const modalLoginBtn = document.getElementById("modalLoginBtn");
+    const modal = document.getElementById("modal");
+    const cancelModal = document.getElementById("cancelModal");
+    const modalLogin = document.getElementById("modalLogin");
 
-    function pad2(n) {
-      return String(Math.max(0, n)).padStart(2, "0");
-    }
+    const pad = (n) => String(Math.max(0, n)).padStart(2, "0");
 
-    function getCountdownParts(targetMs) {
-      const diff = targetMs - Date.now();
-      if (diff <= 0) {
-        return { unlocked: true, days: "00", hours: "00", seconds: "00" };
-      }
-      const totalSeconds = Math.floor(diff / 1000);
-      const days = Math.floor(totalSeconds / 86400);
-      const hours = Math.floor((totalSeconds % 86400) / 3600);
-      const seconds = totalSeconds % 60;
+    function getTimer(target) {
+      const diff = target - Date.now();
+      if (diff <= 0) return { open: true, d: "00", h: "00", s: "00" };
+      const sec = Math.floor(diff / 1000);
       return {
-        unlocked: false,
-        days: pad2(days),
-        hours: pad2(hours),
-        seconds: pad2(seconds)
+        open: false,
+        d: pad(Math.floor(sec / 86400)),
+        h: pad(Math.floor((sec % 86400) / 3600)),
+        s: pad(sec % 60)
       };
     }
 
-    function updateCountdownDOM() {
-      const box = document.getElementById("gtavi-countdown");
-      if (!box) return;
-      const parts = getCountdownParts(GTAVI_UNLOCK_MS);
+    function tick() {
+      const dEl = document.getElementById("cd-d");
+      const hEl = document.getElementById("cd-h");
+      const sEl = document.getElementById("cd-s");
+      if (!dEl) return;
+      const t = getTimer(unlockTime);
+      dEl.textContent = t.d;
+      hEl.textContent = t.h;
+      sEl.textContent = t.s;
 
-      const dEl = document.getElementById("cd-days");
-      const hEl = document.getElementById("cd-hours");
-      const sEl = document.getElementById("cd-seconds");
-      if (dEl) dEl.textContent = parts.days;
-      if (hEl) hEl.textContent = parts.hours;
-      if (sEl) sEl.textContent = parts.seconds;
-
-      const linkEls = document.querySelectorAll('[data-game-id="gtavi-ps5"] .store-link');
-      linkEls.forEach((a) => {
-        if (parts.unlocked) {
-          a.classList.remove("locked-link");
-          a.setAttribute("aria-disabled", "false");
-        } else {
-          a.classList.add("locked-link");
-          a.setAttribute("aria-disabled", "true");
+      document.querySelectorAll('[data-locked-by-timer="1"]').forEach((btn) => {
+        if (t.open) {
+          btn.classList.remove("locked");
+          btn.dataset.lockedByTimer = "0";
         }
       });
-
-      const statusBanner = document.getElementById("gtavi-status-banner");
-      if (statusBanner && parts.unlocked) {
-        statusBanner.className = "unlocked-banner";
-        statusBanner.innerHTML = '<i class="fa-solid fa-unlock"></i> Grand Theft Auto VI açıldı!';
-      }
     }
 
-    async function handleGoogleLogin() {
+    async function doLogin() {
       try {
-        log("Google giriş penceresi açılıyor...");
         await signInWithPopup(auth, provider);
-        authModal.style.display = "none";
-      } catch (error) {
-        log("Giriş hatası: " + error.message);
-        alert("Giriş yapılamadı: " + error.message);
+        modal.style.display = "none";
+      } catch (e) {
+        log("Auth error: " + e.message);
+        alert("Giriş hatası: " + e.message);
       }
     }
 
-    loginBtn.addEventListener("click", handleGoogleLogin);
-    modalLoginBtn.addEventListener("click", handleGoogleLogin);
-    closeModalBtn.addEventListener("click", () => {
-      authModal.style.display = "none";
-    });
+    loginBtn.addEventListener("click", doLogin);
+    modalLogin.addEventListener("click", doLogin);
+    cancelModal.addEventListener("click", () => { modal.style.display = "none"; });
+    logoutBtn.addEventListener("click", async () => { await signOut(auth); });
 
-    logoutBtn.addEventListener("click", async () => {
-      await signOut(auth);
-      log("Çıkış yapıldı.");
-    });
-
-    onAuthStateChanged(auth, (user) => {
-      currentUser = user;
-      if (user) {
+    onAuthStateChanged(auth, (u) => {
+      user = u;
+      if (u) {
         loginBtn.style.display = "none";
         userInfo.style.display = "flex";
-        userName.textContent = user.displayName || user.email;
-        userAvatar.src = user.photoURL || "https://via.placeholder.com/30";
-        log("Giriş aktif: " + user.email);
+        userName.textContent = u.displayName || u.email || "Üye";
+        userImg.src = u.photoURL || "";
+        log("Giriş yapıldı: " + (u.email || u.uid));
       } else {
         loginBtn.style.display = "flex";
         userInfo.style.display = "none";
-        log("Misafir modunda (giriş yapılmadı).");
+        log("Çıkış / Misafir");
       }
     });
 
-    function renderCategory(catKey) {
-      activeCategory = catKey;
-      const meta = categoryMeta[catKey];
-      sectionTitle.innerHTML = `${meta.icon} ${meta.label}`;
-      const list = gamesData[catKey] || [];
-      gamesGrid.innerHTML = "";
+    function render(cat) {
+      currentCat = cat;
+      secTitle.innerHTML = titles[cat];
+      grid.innerHTML = "";
+      const items = data[cat] || [];
 
-      if (list.length === 0) {
-        gamesGrid.innerHTML = `
-          <div class="empty-state">
-            <i class="fa-solid fa-box-open"></i>
-            <h3
+      if (!items.length) {
+        grid.innerHTML = '<div class="empty-box">Bu kategoride henüz oyun yok.</div>';
+        return;
+      }
+
+      items.forEach((g) => {
+        const t = g.timer ? getTimer(g.timer) : { open: true };
+        const card = document.createElement("div");
+        card.className = "game-card";
+        card.style.backgroundImage = `url("${g.img}")`;
+
+        const timerHtml = g.timer
+          ? `<div class="countdown-wrap">
+               <div class="countdown-label">Açılışa qədər</div>
+               <div class="countdown-row">
+                 <div class="cd-box"><span id="cd-d" class="cd-num">${t.d}</span><span class="cd-unit">Gün</span></div>
+                 <span>|</span>
+                 <div class="cd-box"><span id="cd-h" class="cd-num">${t.h}</span><span class="cd-unit">Saat</span></div>
+                 <span>|</span>
+                 <div class="cd-box"><span id="cd-s" class="cd-num">${t.s}</span><span class="cd-unit">Saniye</span></div>
+               </div>
+             </div>`
+          : "";
+
+        const linksHtml = g.links
+          .map((l) => {
+            const locked = g.timer && !t.open;
+            return `<div class="link-row">
+                      <span style="font-size:12px;color:#94a3b8;">Link</span>
+                      <button type="button" class="link-btn ${locked ? "locked" : ""}" data-url="${l.url}" data-locked-by-timer="${locked ? "1" : "0"}">${l.text}</button>
+                    </div>`;
+          })
+          .join("");
+
+        card.innerHTML = `
+          <div class="card-overlay">
+            <div class="card-top">
+              <span class="badge">${g.tag}</span>
+              <span class="badge free">ÜCRETSİZ</span>
+            </div>
+            <div>
+              <div class="game-title">${g.title}</div>
+              <div class="game-desc">${g.desc}</div>
+              ${timerHtml}
+              ${linksHtml}
+            </div>
+          </div>`;
+
+        card.querySelectorAll(".link-btn").forEach((b) => {
+          b.addEventListener("click", () => {
+            if (b.dataset.lockedByTimer === "1") {
+              alert("8 Dekabr 2026 14:10 tarihinde açılacaq!");
+              return;
+            }
+            if (!user) {
+              modal.style.display = "flex";
+              return;
+            }
+            window.open(b.dataset.url, "_blank", "noopener,noreferrer");
+          });
+        });
+
+        grid.appendChild(card);
+      });
+    }
+
+    document.querySelectorAll(".cat-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".cat-btn").forEach((x) => x.classList.remove("active"));
+        btn.classList.add("active");
+        render(btn.dataset.cat);
+      });
+    });
+
+    render("ps5");
+    setInterval(tick, 1000);
+    log("BerksWeb hazır.");
+  </script>
+</body>
+</html>
