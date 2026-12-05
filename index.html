@@ -7,8 +7,7 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 <style>
   *{box-sizing:border-box}
-  body{margin:0;font-family:system-ui,sans-serif;color:#fff;background:#0b0b12 url("img/Imgli.png") center/cover fixed no-repeat}
-  body::before{content:"";position:fixed;inset:0;background:rgba(5,5,12,.72);z-index:-1}
+  body{margin:0;font-family:system-ui,sans-serif;color:#fff;background:#0b0b12}
   header{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;flex-wrap:wrap;gap:10px}
   h1{margin:0;font-size:22px}
   #userBox{display:flex;align-items:center;gap:10px;font-size:14px}
@@ -21,6 +20,7 @@
   .cat.active{border-color:#4da3ff;background:rgba(77,163,255,.2)}
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
   .card{background:rgba(255,255,255,.1);border-radius:12px;padding:16px}
+  .card img{width:100%;border-radius:8px;margin-bottom:10px;display:block}
   .card h3{margin:0 0 6px}
   .card p{margin:0 0 12px;color:#ccc;font-size:14px}
   .dl{color:#4da3ff;font-weight:700;text-decoration:none;cursor:pointer;background:none;padding:0;font-size:16px}
@@ -68,7 +68,7 @@ const CATS = [
 
 // ---- İçerikler: kendi yasal linklerini buraya yaz ----
 const ITEMS = [
-  { cat: "android", title: "Örnek Uygulama", desc: "Buraya kendi içeriğinin açıklamasını yaz.", url: "" }
+  { cat: "android", title: "Örnek Uygulama", desc: "Buraya kendi içeriğinin açıklamasını yaz.", img: "img/Imgli.png", url: "" }
 ];
 
 let current = "android";
@@ -86,6 +86,7 @@ function renderItems(){
   if(!list.length){ box.innerHTML = `<p class="empty">Bu kategoride henüz içerik yok.</p>`; return; }
   box.innerHTML = list.map((i,idx) => `
     <div class="card">
+      ${i.img ? `<img src="${i.img}" alt="${i.title}">` : ""}
       <h3>${i.title}</h3>
       <p>${i.desc}</p>
       <button class="dl" data-url="${i.url}">DataNodes</button>
