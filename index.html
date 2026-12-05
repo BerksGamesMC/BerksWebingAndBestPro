@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BerksWeb Store</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,sans-serif;color:#fff;background:#0b0b12 url("img/Imgli.png") center/cover fixed no-repeat}
+  body::before{content:"";position:fixed;inset:0;background:rgba(5,5,12,.72);z-index:-1}
+  header{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;flex-wrap:wrap;gap:10px}
+  h1{margin:0;font-size:22px}
+  #userBox{display:flex;align-items:center;gap:10px;font-size:14px}
+  button{cursor:pointer;border:0;border-radius:8px;padding:9px 14px;font-weight:600}
+  .btn{background:#fff;color:#111}
+  main{padding:10px 20px 40px;max-width:1000px;margin:auto}
+  .cats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:24px}
+  .cat{background:rgba(255,255,255,.1);border:2px solid transparent;color:#fff;padding:18px 10px;font-size:16px;text-align:center;border-radius:12px}
+  .cat i{display:block;font-size:34px;margin-bottom:8px}
+  .cat.active{border-color:#4da3ff;background:rgba(77,163,255,.2)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+  .card{background:rgba(255,255,255,.1);border-radius:12px;padding:16px}
+  .card h3{margin:0 0 6px}
+  .card p{margin:0 0 12px;color:#ccc;font-size:14px}
+  .dl{color:#4da3ff;font-weight:700;text-decoration:none;cursor:pointer;background:none;padding:0;font-size:16px}
+  .dl:hover{text-decoration:underline}
+  .lock{font-size:12px;color:#ffb347;margin-top:6px}
+  .empty{color:#bbb}
+</style>
+</head>
+<body>
+<header>
+  <h1><i class="fa-solid fa-store"></i> BerksWeb Store</h1>
+  <div id="userBox"><button class="btn" id="loginBtn"><i class="fa-brands fa-google"></i> Google ile Giriş</button></div>
+</header>
+
+<main>
+  <div class="cats" id="cats"></div>
+  <div class="grid" id="items"></div>
+</main>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged }
+  from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAEL-EZg5Dwb0lPnTK-4vWJJrHg0p_xxHQ",
+  authDomain: "berksweb-1c8a1.firebaseapp.com",
+  projectId: "berksweb-1c8a1",
+  storageBucket: "berksweb-1c8a1.firebasestorage.app",
+  messagingSenderId: "146389112391",
+  appId: "1:146389112391:web:4bef40566aa6f4d8e78362",
+  measurementId: "G-P1H9BV27R3"
+};
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+
+// ---- Kategoriler ----
+const CATS = [
+  { id: "ps5", name: "PS5", icon: "fa-brands fa-playstation" },
+  { id: "ps4", name: "PS4", icon: "fa-brands fa-playstation" },
+  { id: "ps3", name: "PS3", icon: "fa-brands fa-playstation" },
+  { id: "android", name: "Mobile Android", icon: "fa-brands fa-android" },
+  { id: "ios", name: "Mobile iOS", icon: "fa-brands fa-apple" }
+];
+
+// ---- İçerikler: kendi yasal linklerini buraya yaz ----
+const ITEMS = [
+  { cat: "android", title: "Örnek Uygulama", desc: "Buraya kendi içeriğinin açıklamasını yaz.", url: "" }
+];
+
+let current = "android";
+let user = null;
+
+function renderCats(){
+  document.getElementById("cats").innerHTML = CATS.map(c =>
+    `<button class="cat ${c.id===current?'active':''}" data-id="${c.id}"><i class="${c.icon}"></i>${c.name}</button>`).join("");
+  document.querySelectorAll(".cat").forEach(b => b.onclick = () => { current = b.dataset.id; renderCats(); renderItems(); });
+}
+
+function renderItems(){
+  const list = ITEMS.filter(i => i.cat === current);
+  const box = document.getElementById("items");
+  if(!list.length){ box.innerHTML = `<p class="empty">Bu kategoride henüz içerik yok.</p>`; return; }
+  box.innerHTML = list.map((i,idx) => `
+    <div class="card">
+      <h3>${i.title}</h3>
+      <p>${i.desc}</p>
+      <button class="dl" data-url="${i.url}">DataNodes</button>
+      ${user ? "" : `<div class="lock"><i class="fa-solid fa-lock"></i> İndirmek için giriş yapmalısın</div>`}
+    </div>`).join("");
+  document.querySelectorAll(".dl").forEach(b => b.onclick = () => {
+    if(!auth.currentUser){ alert("Linke girmek için önce giriş yapmalısın."); return; }
+    if(!b.dataset.url){ alert("Bu içerik için link henüz eklenmedi."); return; }
+    window.open(b.dataset.url, "_blank", "noopener");
+  });
+}
+
+function renderUser(){
+  const box = document.getElementById("userBox");
+  if(user){
+    box.innerHTML = `<span>${user.displayName || user.email}</span><button class="btn" id="logoutBtn">Çıkış</button>`;
+    document.getElementById("logoutBtn").onclick = () => signOut(auth);
+  } else {
+    box.innerHTML = `<button class="btn" id="loginBtn"><i class="fa-brands fa-google"></i> Google ile Giriş</button>`;
+    document.getElementById("loginBtn").onclick = () => signInWithPopup(auth, new GoogleAuthProvider()).catch(e => alert(e.message));
+  }
+}
+
+onAuthStateChanged(auth, u => { user = u; renderUser(); renderItems(); });
+renderCats(); renderItems(); renderUser();
+</script>
+</body>
+</html>
