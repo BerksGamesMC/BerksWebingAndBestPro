@@ -8,11 +8,12 @@
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
     body { background: #0b0e14; color: #fff; min-height: 100vh; display: flex; flex-direction: column; }
-    header { background: #131823; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #1f293a; gap: 10px; }
+    header { background: #131823; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #1f293a; gap: 10px; flex-wrap: wrap; }
     .logo { font-size: 20px; font-weight: 800; color: #38bdf8; display: flex; align-items: center; gap: 8px; }
     .logo span { font-size: 11px; background: #10b981; color: #fff; padding: 2px 7px; border-radius: 10px; }
-    .auth-box { display: flex; align-items: center; gap: 10px; }
-    .btn-google { background: #fff; color: #111827; border: none; padding: 8px 14px; border-radius: 8px; font-weight: 700; font-size: 13px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+    .auth-box { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .btn-email { background: #2563eb; color: #fff; border: none; padding: 8px 13px; border-radius: 8px; font-weight: 700; font-size: 13px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+    .btn-google { background: #fff; color: #111827; border: none; padding: 8px 13px; border-radius: 8px; font-weight: 700; font-size: 13px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
     .user-info { display: none; align-items: center; gap: 8px; background: #1c2433; padding: 5px 10px; border-radius: 20px; font-size: 13px; }
     .user-info img { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; }
     .btn-logout { background: #ef4444; color: #fff; border: none; padding: 4px 9px; border-radius: 6px; font-size: 12px; cursor: pointer; font-weight: 700; }
@@ -55,6 +56,13 @@
     .btn-cancel { background: #334155; color: #fff; border: none; padding: 8px 14px; border-radius: 8px; cursor: pointer; font-weight: 700; font-size: 13px; }
     .btn-ext { background: #2563eb; color: #fff; border: none; padding: 8px 12px; border-radius: 8px; cursor: pointer; font-weight: 700; font-size: 13px; }
 
+    .auth-tabs { display: flex; gap: 8px; margin-bottom: 14px; }
+    .auth-tab { flex: 1; padding: 8px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #94a3b8; font-weight: 700; font-size: 13px; cursor: pointer; }
+    .auth-tab.active { background: #2563eb; color: #fff; border-color: #3b82f6; }
+    .auth-field { width: 100%; padding: 10px 12px; margin-bottom: 10px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #fff; font-size: 14px; }
+    .auth-submit { width: 100%; padding: 10px; border-radius: 8px; border: none; background: #10b981; color: #fff; font-weight: 800; font-size: 14px; cursor: pointer; margin-bottom: 8px; }
+    .auth-err { color: #f87171; font-size: 12px; min-height: 16px; margin-bottom: 8px; text-align: left; }
+
     #dbg-btn { position: fixed; bottom: 10px; right: 10px; background: #1e293b; color: #38bdf8; border: 1px solid #38bdf8; padding: 5px 9px; border-radius: 7px; font-size: 11px; cursor: pointer; z-index: 1000; }
     #dbg-box { display: none; position: fixed; bottom: 42px; right: 10px; width: 320px; max-height: 180px; overflow-y: auto; background: #090d16; border: 1px solid #334155; border-radius: 8px; padding: 8px; font-family: monospace; font-size: 11px; color: #34d399; z-index: 1000; }
   </style>
@@ -64,9 +72,10 @@
   <header>
     <div class="logo"><i class="fa-solid fa-gamepad"></i> BerksWeb <span>STORE</span></div>
     <div class="auth-box">
+      <button type="button" id="emailAuthBtn" class="btn-email" onclick="berksOpenAuthModal('login')"><i class="fa-solid fa-envelope"></i> Giriş / Kayıt</button>
       <button type="button" id="loginBtn" class="btn-google" onclick="berksDoLogin()"><i class="fa-brands fa-google" style="color:#ea4335;"></i> Google Giriş</button>
       <div id="userInfo" class="user-info">
-        <img id="userImg" src="" alt="avatar">
+        <img id="userImg" src="" alt="avatar" onerror="this.style.display='none'">
         <span id="userName"></span>
         <button type="button" id="logoutBtn" class="btn-logout" onclick="berksDoLogout()">Çıkış</button>
       </div>
@@ -86,14 +95,36 @@
     <div class="games-grid" id="grid"></div>
   </main>
 
+  <div class="modal-bg" id="authModal" onclick="if(event.target===this)berksCloseAuthModal()">
+    <div class="modal-card">
+      <i class="fa-solid fa-user-shield" style="font-size:32px;color:#38bdf8;"></i>
+      <h3 id="authModalTitle">Hesap Girişi</h3>
+      <div class="auth-tabs">
+        <button type="button" id="tabLogin" class="auth-tab active" onclick="berksSetAuthMode('login')">Giriş Yap</button>
+        <button type="button" id="tabSignup" class="auth-tab" onclick="berksSetAuthMode('signup')">Kayıt Ol</button>
+      </div>
+      <form onsubmit="berksSubmitEmailAuth(event)">
+        <input type="email" id="authEmail" class="auth-field" placeholder="E-posta adresi" autocomplete="email" required>
+        <input type="password" id="authPass" class="auth-field" placeholder="Şifre (en az 6 karakter)" autocomplete="current-password" minlength="6" required>
+        <div id="authErr" class="auth-err"></div>
+        <button type="submit" id="authSubmitBtn" class="auth-submit">Giriş Yap</button>
+      </form>
+      <div class="modal-btns">
+        <button type="button" class="btn-cancel" onclick="berksCloseAuthModal()">Kapat</button>
+        <button type="button" class="btn-google" onclick="berksDoLogin()"><i class="fa-brands fa-google" style="color:#ea4335;"></i> Google</button>
+      </div>
+    </div>
+  </div>
+
   <div class="modal-bg" id="modal" onclick="if(event.target===this)berksCloseModal()">
     <div class="modal-card">
       <i class="fa-solid fa-lock" style="font-size:34px;color:#f59e0b;"></i>
       <h3>Giriş Gerekli</h3>
-      <p id="modalText">Linkleri açmak için Google hesabınla giriş yapmalısın. Google girişi uygulama içi tarayıcıda engellenirse Chrome'da aç.</p>
+      <p id="modalText">Linkleri açmak için e-posta/şifre veya Google hesabınla giriş yapmalısın.</p>
       <div class="modal-btns">
         <button type="button" class="btn-cancel" onclick="berksCloseModal()">Kapat</button>
-        <button type="button" class="btn-google" onclick="berksDoLogin()"><i class="fa-brands fa-google" style="color:#ea4335;"></i> Google Giriş</button>
+        <button type="button" class="btn-email" onclick="berksCloseModal();berksOpenAuthModal('login');"><i class="fa-solid fa-envelope"></i> Giriş / Kayıt</button>
+        <button type="button" class="btn-google" onclick="berksDoLogin()"><i class="fa-brands fa-google" style="color:#ea4335;"></i> Google</button>
         <button type="button" class="btn-ext" onclick="berksOpenInChrome()">Chrome'da Aç</button>
       </div>
     </div>
@@ -106,8 +137,11 @@
     var berksCurrentUser = null;
     var berksLoginHandler = null;
     var berksLogoutHandler = null;
+    var berksEmailLoginHandler = null;
+    var berksEmailSignupHandler = null;
     var berksPendingLogin = false;
     var berksPendingLogged = false;
+    var berksAuthMode = "login";
     var currentCat = "ps5";
 
     var gtaviUnlock = new Date("2026-12-08T14:10:00+04:00").getTime();
@@ -259,6 +293,63 @@
       if (m) m.style.display = "none";
     }
 
+    function berksOpenAuthModal(mode) {
+      berksSetAuthMode(mode || "login");
+      var errEl = document.getElementById("authErr");
+      if (errEl) errEl.textContent = "";
+      var am = document.getElementById("authModal");
+      if (am) am.style.display = "flex";
+    }
+
+    function berksCloseAuthModal() {
+      var am = document.getElementById("authModal");
+      if (am) am.style.display = "none";
+    }
+
+    function berksSetAuthMode(mode) {
+      berksAuthMode = mode === "signup" ? "signup" : "login";
+      var tabLogin = document.getElementById("tabLogin");
+      var tabSignup = document.getElementById("tabSignup");
+      var titleEl = document.getElementById("authModalTitle");
+      var submitBtn = document.getElementById("authSubmitBtn");
+      var passEl = document.getElementById("authPass");
+      var errEl = document.getElementById("authErr");
+      if (errEl) errEl.textContent = "";
+      if (berksAuthMode === "signup") {
+        if (tabLogin) tabLogin.classList.remove("active");
+        if (tabSignup) tabSignup.classList.add("active");
+        if (titleEl) titleEl.textContent = "Yeni Hesap Oluştur";
+        if (submitBtn) submitBtn.textContent = "Kayıt Ol";
+        if (passEl) passEl.setAttribute("autocomplete", "new-password");
+      } else {
+        if (tabSignup) tabSignup.classList.remove("active");
+        if (tabLogin) tabLogin.classList.add("active");
+        if (titleEl) titleEl.textContent = "Hesap Girişi";
+        if (submitBtn) submitBtn.textContent = "Giriş Yap";
+        if (passEl) passEl.setAttribute("autocomplete", "current-password");
+      }
+    }
+
+    function berksSubmitEmailAuth(ev) {
+      if (ev && ev.preventDefault) ev.preventDefault();
+      var emailEl = document.getElementById("authEmail");
+      var passEl = document.getElementById("authPass");
+      var errEl = document.getElementById("authErr");
+      var email = emailEl ? emailEl.value.trim() : "";
+      var pass = passEl ? passEl.value : "";
+      if (!email || !pass) {
+        if (errEl) errEl.textContent = "E-posta ve şifre gerekli.";
+        return;
+      }
+      if (berksAuthMode === "signup") {
+        if (berksEmailSignupHandler) berksEmailSignupHandler(email, pass);
+        else if (errEl) errEl.textContent = "Auth servisi yükleniyor, tekrar dene.";
+      } else {
+        if (berksEmailLoginHandler) berksEmailLoginHandler(email, pass);
+        else if (errEl) errEl.textContent = "Auth servisi yükleniyor, tekrar dene.";
+      }
+    }
+
     function berksOpenInChrome() {
       var url = window.location.href || "https://berksweb.vercel.app";
       var clean = url.replace(/^https?:\/\//i, "");
@@ -297,144 +388,4 @@
         return;
       }
       if (!berksCurrentUser) {
-        var m = document.getElementById("modal");
-        if (m) m.style.display = "flex";
-        return;
-      }
-      window.open(url, "_blank", "noopener,noreferrer");
-    }
-
-    function pad(n) {
-      var s = String(Math.max(0, n));
-      return s.length < 2 ? "0" + s : s;
-    }
-
-    function getTimer(target) {
-      var diff = target - Date.now();
-      if (diff <= 0) return { open: true, d: "00", h: "00", m: "00", s: "00" };
-      var sec = Math.floor(diff / 1000);
-      return {
-        open: false,
-        d: pad(Math.floor(sec / 86400)),
-        h: pad(Math.floor((sec % 86400) / 3600)),
-        m: pad(Math.floor((sec % 3600) / 60)),
-        s: pad(sec % 60)
-      };
-    }
-
-    function render(cat) {
-      var grid = document.getElementById("grid");
-      var secTitle = document.getElementById("secTitle");
-      if (!grid) return;
-      currentCat = cat || "ps5";
-      if (secTitle) secTitle.innerHTML = titles[currentCat] || currentCat;
-      var items = data[currentCat] || [];
-
-      if (!items.length) {
-        grid.innerHTML = '<div class="empty-box">Bu kategoride henüz oyun yok.</div>';
-        return;
-      }
-
-      var html = "";
-      for (var i = 0; i < items.length; i++) {
-        var g = items[i];
-        var t = g.timer ? getTimer(g.timer) : { open: true };
-        var descText = (g.timer && t.open && g.unlockedDesc) ? g.unlockedDesc : g.desc;
-
-        var timerHtml = (g.timer && !t.open)
-          ? ('<div class="countdown-wrap">' +
-               '<div class="countdown-label">Açılışa qədər</div>' +
-               '<div class="countdown-row">' +
-                 '<div class="cd-box"><span class="cd-num c-d">' + t.d + '</span><span class="cd-unit">Gün</span></div>' +
-                 '<div class="cd-box"><span class="cd-num c-h">' + t.h + '</span><span class="cd-unit">Saat</span></div>' +
-                 '<div class="cd-box"><span class="cd-num c-m">' + t.m + '</span><span class="cd-unit">Dk</span></div>' +
-                 '<div class="cd-box"><span class="cd-num c-s">' + t.s + '</span><span class="cd-unit">Sn</span></div>' +
-               '</div>' +
-             '</div>')
-          : "";
-
-        var linksHtml = "";
-        for (var j = 0; j < g.links.length; j++) {
-          var l = g.links[j];
-          var locked = Boolean(g.timer && !t.open);
-          linksHtml +=
-            '<div class="link-row">' +
-              '<span style="font-size:12px;color:#94a3b8;">Link</span>' +
-              '<button type="button" class="link-btn ' + (locked ? "locked" : "") + '" onclick="berksOpenLink(\'' + l.url + '\',\'' + (g.timer || "") + '\')">' + l.text + '</button>' +
-            '</div>';
-        }
-
-        html +=
-          '<div class="game-card" data-game-id="' + g.id + '" style="background-image:url(\'' + g.img + '\')">' +
-            '<div class="card-overlay">' +
-              '<div class="card-top">' +
-                '<span class="badge">' + g.tag + '</span>' +
-                '<span class="badge free">ÜCRETSİZ</span>' +
-              '</div>' +
-              '<div>' +
-                '<div class="game-title">' + g.title + '</div>' +
-                '<div class="game-desc">' + descText + '</div>' +
-                timerHtml +
-                linksHtml +
-              '</div>' +
-            '</div>' +
-          '</div>';
-      }
-      grid.innerHTML = html;
-    }
-
-    function updateTimers() {
-      var list = data[currentCat] || [];
-      for (var i = 0; i < list.length; i++) {
-        var g = list[i];
-        if (!g.timer) continue;
-        var t = getTimer(g.timer);
-        if (t.open) {
-          render(currentCat);
-          return;
-        }
-        var gCard = document.querySelector('[data-game-id="' + g.id + '"]');
-        if (gCard) {
-          var dEl = gCard.querySelector(".c-d");
-          var hEl = gCard.querySelector(".c-h");
-          var mEl = gCard.querySelector(".c-m");
-          var sEl = gCard.querySelector(".c-s");
-          if (dEl) dEl.textContent = t.d;
-          if (hEl) hEl.textContent = t.h;
-          if (mEl) mEl.textContent = t.m;
-          if (sEl) sEl.textContent = t.s;
-        }
-      }
-    }
-
-    render("ps5");
-    setInterval(updateTimers, 1000);
-    berksLog("Hazır.");
-  </script>
-
-  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
-  <script>
-    (function () {
-      try {
-        if (!window.firebase) {
-          berksLog("Firebase SDK yüklenemedi.");
-          return;
-        }
-        var firebaseConfig = {
-          apiKey: "AIzaSyAEL-EZg5Dwb0lPnTK-4vWJJrHg0p_xxHQ",
-          authDomain: "berksweb-1c8a1.firebaseapp.com",
-          projectId: "berksweb-1c8a1",
-          storageBucket: "berksweb-1c8a1.firebasestorage.app",
-          messagingSenderId: "146389112391",
-          appId: "1:146389112391:web:4bef40566aa6f4d8e78362",
-          measurementId: "G-P1H9BV27R3"
-        };
-        if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
-        var auth = firebase.auth();
-        var provider = new firebase.auth.GoogleAuthProvider();
-
-        berksLoginHandler = function () {
-          auth.signInWithPopup(provider).then(function () {
-            berksCloseModal();
-         
+      
