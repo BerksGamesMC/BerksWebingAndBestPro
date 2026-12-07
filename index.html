@@ -105,6 +105,7 @@
     var berksLoginHandler = null;
     var berksLogoutHandler = null;
     var berksPendingLogin = false;
+    var berksPendingLogged = false;
     var currentCat = "ps5";
 
     var gtaviUnlock = new Date("2026-12-08T14:10:00+04:00").getTime();
@@ -259,10 +260,14 @@
     function berksDoLogin() {
       if (berksLoginHandler) {
         berksPendingLogin = false;
+        berksPendingLogged = false;
         berksLoginHandler();
       } else {
         berksPendingLogin = true;
-        berksLog("Google giriş bekleniyor...");
+        if (!berksPendingLogged) {
+          berksPendingLogged = true;
+          berksLog("Google giriş bekleniyor...");
+        }
       }
     }
 
@@ -399,50 +404,46 @@
     berksLog("Hazır.");
   </script>
 
-  <script type="module">
-    try {
-      const appMod = await import("https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js");
-      const authMod = await import("https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js");
-
-      const firebaseConfig = {
-        apiKey: "AIzaSyAEL-EZg5Dwb0lPnTK-4vWJJrHg0p_xxHQ",
-        authDomain: "berksweb-1c8a1.firebaseapp.com",
-        projectId: "berksweb-1c8a1",
-        storageBucket: "berksweb-1c8a1.firebasestorage.app",
-        messagingSenderId: "146389112391",
-        appId: "1:146389112391:web:4bef40566aa6f4d8e78362",
-        measurementId: "G-P1H9BV27R3"
-      };
-
-      const app = appMod.initializeApp(firebaseConfig);
-      const auth = authMod.getAuth(app);
-      const provider = new authMod.GoogleAuthProvider();
-
-      window.berksLoginHandler = async function () {
-        try {
-          await authMod.signInWithPopup(auth, provider);
-          berksCloseModal();
-        } catch (e) {
-          berksLog("Auth hatası: " + e.message);
-          alert("Giriş hatası: " + e.message);
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script>
+    (function () {
+      try {
+        if (!window.firebase) {
+          berksLog("Firebase SDK yüklenemedi (ağ/webview engeli).");
+          return;
         }
-      };
+        var firebaseConfig = {
+          apiKey: "AIzaSyAEL-EZg5Dwb0lPnTK-4vWJJrHg0p_xxHQ",
+          authDomain: "berksweb-1c8a1.firebaseapp.com",
+          projectId: "berksweb-1c8a1",
+          storageBucket: "berksweb-1c8a1.firebasestorage.app",
+          messagingSenderId: "146389112391",
+          appId: "1:146389112391:web:4bef40566aa6f4d8e78362",
+          measurementId: "G-P1H9BV27R3"
+        };
+        if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+        var auth = firebase.auth();
+        var provider = new firebase.auth.GoogleAuthProvider();
 
-      window.berksLogoutHandler = async function () {
-        await authMod.signOut(auth);
-      };
+        berksLoginHandler = function () {
+          auth.signInWithPopup(provider).then(function () {
+            berksCloseModal();
+          }).catch(function (e) {
+            berksLog("Popup hatası: " + (e && e.message ? e.message : e));
+            if (e && (e.code === "auth/popup-blocked" || e.code === "auth/operation-not-supported-in-this-environment")) {
+              auth.signInWithRedirect(provider);
+            } else {
+              alert("Giriş hatası: " + (e && e.message ? e.message : e));
+            }
+          });
+        };
 
-      authMod.onAuthStateChanged(auth, function (u) {
-        window.berksCurrentUser = u;
-        var loginBtn = document.getElementById("loginBtn");
-        var userInfo = document.getElementById("userInfo");
-        var userImg = document.getElementById("userImg");
-        var userName = document.getElementById("userName");
-        if (u) {
-          if (loginBtn) loginBtn.style.display = "none";
-          if (userInfo) userInfo.style.display = "flex";
-          if (userName) userName.textContent = u.displayName || u.email || "Üye";
-          if (userImg && u.photoURL) userImg.src = u.photoURL;
-          berksLog("Giriş yapıldı: " + (u.email || u.uid));
-        } else {
-          if (loginBtn
+        berksLogoutHandler = function () {
+          auth.signOut();
+        };
+
+        auth.onAuthStateChanged(function (u) {
+          berksCurrentUser = u;
+          var loginBtn = document.getElementById("loginBtn");
+        
