@@ -17,18 +17,6 @@
     .user-info img { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; }
     .btn-logout { background: #ef4444; color: #fff; border: none; padding: 4px 9px; border-radius: 6px; font-size: 12px; cursor: pointer; font-weight: 700; }
 
-    .promo-banner { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; padding: 14px 20px 0; max-width: 1200px; width: 100%; margin: 0 auto; }
-    .promo-banner:empty { display: none; padding: 0; }
-    .promo-card { background: linear-gradient(135deg, #172033, #111827); border: 1px solid #2d3f5e; border-radius: 12px; padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-    .promo-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
-    .promo-thumb { width: 46px; height: 46px; border-radius: 8px; object-fit: cover; border: 1px solid #334155; flex-shrink: 0; background: #1e293b; }
-    .promo-tag { font-size: 10px; font-weight: 800; color: #38bdf8; text-transform: uppercase; }
-    .promo-title { font-size: 14px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .promo-clock { display: flex; align-items: center; gap: 4px; flex-shrink: 0; font-weight: 800; }
-    .promo-unit { background: #0f172a; border: 1px solid #3b82f6; border-radius: 6px; padding: 4px 6px; min-width: 38px; text-align: center; }
-    .promo-num { display: block; font-size: 12px; color: #38bdf8; }
-    .promo-lbl { display: block; font-size: 9px; color: #cbd5e1; }
-
     .categories { display: flex; gap: 10px; padding: 16px 20px; overflow-x: auto; }
     .cat-btn { background: #161d2b; color: #9ca3af; border: 1px solid #263147; padding: 10px 16px; border-radius: 10px; font-size: 14px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
     .cat-btn.active { background: #2563eb; color: #fff; border-color: #3b82f6; }
@@ -84,8 +72,6 @@
     </div>
   </header>
 
-  <section class="promo-banner" id="promoBanner"></section>
-
   <nav class="categories" id="catNav">
     <button type="button" class="cat-btn active" data-cat="ps5" onclick="berksSelectCat('ps5', this)"><i class="fa-brands fa-playstation"></i> PS5</button>
     <button type="button" class="cat-btn" data-cat="ps4" onclick="berksSelectCat('ps4', this)"><i class="fa-brands fa-playstation"></i> PS4</button>
@@ -119,10 +105,9 @@
     var berksLoginHandler = null;
     var berksLogoutHandler = null;
     var currentCat = "ps5";
-    var lastPendingIds = null;
 
     var gtaviUnlock = new Date("2026-12-08T14:10:00+04:00").getTime();
-    var pes13Unlock = new Date("2026-12-07T20:30:00+04:00").getTime();
+    var pes13Unlock = new Date("2026-12-07T20:40:00+04:00").getTime();
 
     var data = {
       ps5: [
@@ -134,7 +119,6 @@
           tag: "PS5",
           img: "img/GTAVI.png",
           timer: gtaviUnlock,
-          promo: true,
           links: [
             { text: "Oyun 🎮", url: "https://vik1ngf1le.online/f/yS718PNbbC" },
             { text: "Kstuff", url: "https://github.com/EchoStretch/kstuff-ng/releases/tag/v1.04" }
@@ -147,7 +131,6 @@
           tag: "PS5",
           img: "img/wol.png",
           timer: null,
-          promo: false,
           links: [
             { text: "FileDitchFiles", url: "https://fileditchfiles.st/alpha33/af9469aafc18f63096b3/PPSA03671-Compressed.7z" }
           ]
@@ -159,7 +142,6 @@
           tag: "PS5",
           img: "img/mafiaps5.png",
           timer: null,
-          promo: false,
           links: [
             { text: "Part 1", url: "https://www.rootz.so/d/1SG4v2" },
             { text: "Part2", url: "https://www.rootz.so/d/1WHvma" },
@@ -176,7 +158,6 @@
           tag: "PS4",
           img: "img/blur.png",
           timer: null,
-          promo: false,
           links: [
             { text: "MediaFire", url: "https://www.mediafire.com/file/5nln99h2ygq0dfh/BLUR_PS4_%E2%98%85-TR-%E2%98%85_Mcpsp.com_01.09.pkg/file?action=check" }
           ]
@@ -184,12 +165,11 @@
         {
           id: "pes13-ps4",
           title: "Pro Evolution Soccer 2013 Türkçe Dublaj",
-          desc: "7 Aralık 2026 20:30 açılış",
+          desc: "7 Aralık 2026 20:40 açılış",
           unlockedDesc: "pes 2013 Türkçe Dublaj 🔥",
           tag: "PS4",
           img: "img/pes13.png",
           timer: pes13Unlock,
-          promo: true,
           links: [
             { text: "BuzzHeavier", url: "https://buzzheavier.com/ioqk5yovontf" }
           ]
@@ -203,7 +183,6 @@
           tag: "PS3",
           img: "img/gran.png",
           timer: null,
-          promo: false,
           links: [
             { text: "BUZZHEAVIER", url: "https://buzzheavier.com/4czrtkrifa9q" }
           ]
@@ -215,7 +194,6 @@
           tag: "PS3",
           img: "img/sum.png",
           timer: null,
-          promo: false,
           links: [
             { text: "BUZZHEAVIER", url: "https://buzzheavier.com/d6lxco9bbci9" }
           ]
@@ -229,7 +207,6 @@
           tag: "Android",
           img: "img/AndroidGTA5.png",
           timer: null,
-          promo: false,
           links: [
             { text: "DataNodes", url: "https://datanodes.to/qgdyxzkuk8cz/GTA5-lite-five-star-port-android-unpackgames.com.7z" }
           ]
@@ -238,7 +215,6 @@
       ios: []
     };
 
-    var allPromoGames = [data.ps5[0], data.ps4[1]];
     var titles = {
       ps5: '<i class="fa-brands fa-playstation"></i> PS5',
       ps4: '<i class="fa-brands fa-playstation"></i> PS4',
@@ -268,7 +244,7 @@
 
     function berksDoLogin() {
       if (berksLoginHandler) berksLoginHandler();
-      else alert("Google giriş servisi hazırlanıyor, 2 saniye sonra tekrar bas.");
+      else alert("Google giriş servisi hazırlanıyor, tekrar bas.");
     }
 
     function berksDoLogout() {
@@ -312,34 +288,6 @@
         m: pad(Math.floor((sec % 3600) / 60)),
         s: pad(sec % 60)
       };
-    }
-
-    function renderPromo() {
-      var promoBanner = document.getElementById("promoBanner");
-      if (!promoBanner) return;
-      var html = "";
-      for (var i = 0; i < allPromoGames.length; i++) {
-        var g = allPromoGames[i];
-        var t = getTimer(g.timer);
-        if (t.open) continue;
-        html +=
-          '<div class="promo-card" data-promo-id="' + g.id + '">' +
-            '<div class="promo-left">' +
-              '<img class="promo-thumb" src="' + g.img + '" alt="' + g.title + '">' +
-              '<div style="min-width:0;">' +
-                '<div class="promo-tag">YAKINDA (' + g.tag + ')</div>' +
-                '<div class="promo-title">' + g.title + '</div>' +
-              '</div>' +
-            '</div>' +
-            '<div class="promo-clock">' +
-              '<div class="promo-unit"><span class="promo-num p-d">' + t.d + '</span><span class="promo-lbl">Gün</span></div>' +
-              '<div class="promo-unit"><span class="promo-num p-h">' + t.h + '</span><span class="promo-lbl">Saat</span></div>' +
-              '<div class="promo-unit"><span class="promo-num p-m">' + t.m + '</span><span class="promo-lbl">Dk</span></div>' +
-              '<div class="promo-unit"><span class="promo-num p-s">' + t.s + '</span><span class="promo-lbl">Sn</span></div>' +
-            '</div>' +
-          '</div>';
-      }
-      promoBanner.innerHTML = html;
     }
 
     function render(cat) {
@@ -403,12 +351,91 @@
       grid.innerHTML = html;
     }
 
-    function tick() {
-      var ids = [];
-      for (var i = 0; i < allPromoGames.length; i++) {
-        if (!getTimer(allPromoGames[i].timer).open) ids.push(allPromoGames[i].id);
+    function updateTimers() {
+      var list = data[currentCat] || [];
+      for (var i = 0; i < list.length; i++) {
+        var g = list[i];
+        if (!g.timer) continue;
+        var t = getTimer(g.timer);
+        if (t.open) {
+          render(currentCat);
+          return;
+        }
+        var gCard = document.querySelector('[data-game-id="' + g.id + '"]');
+        if (gCard) {
+          var dEl = gCard.querySelector(".c-d");
+          var hEl = gCard.querySelector(".c-h");
+          var mEl = gCard.querySelector(".c-m");
+          var sEl = gCard.querySelector(".c-s");
+          if (dEl) dEl.textContent = t.d;
+          if (hEl) hEl.textContent = t.h;
+          if (mEl) mEl.textContent = t.m;
+          if (sEl) sEl.textContent = t.s;
+        }
       }
-      var idsKey = ids.join(",");
+    }
 
-      if (idsKey !== lastPendingIds) {
-        lastPendi
+    render("ps5");
+    setInterval(updateTimers, 1000);
+    berksLog("Hazır — PES 2013 açılış: 20:40.");
+  </script>
+
+  <script type="module">
+    try {
+      const appMod = await import("https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js");
+      const authMod = await import("https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js");
+
+      const firebaseConfig = {
+        apiKey: "AIzaSyAEL-EZg5Dwb0lPnTK-4vWJJrHg0p_xxHQ",
+        authDomain: "berksweb-1c8a1.firebaseapp.com",
+        projectId: "berksweb-1c8a1",
+        storageBucket: "berksweb-1c8a1.firebasestorage.app",
+        messagingSenderId: "146389112391",
+        appId: "1:146389112391:web:4bef40566aa6f4d8e78362",
+        measurementId: "G-P1H9BV27R3"
+      };
+
+      const app = appMod.initializeApp(firebaseConfig);
+      const auth = authMod.getAuth(app);
+      const provider = new authMod.GoogleAuthProvider();
+
+      window.berksLoginHandler = async function () {
+        try {
+          await authMod.signInWithPopup(auth, provider);
+          berksCloseModal();
+        } catch (e) {
+          berksLog("Auth hatası: " + e.message);
+          alert("Giriş hatası: " + e.message);
+        }
+      };
+
+      window.berksLogoutHandler = async function () {
+        await authMod.signOut(auth);
+      };
+
+      authMod.onAuthStateChanged(auth, function (u) {
+        window.berksCurrentUser = u;
+        var loginBtn = document.getElementById("loginBtn");
+        var userInfo = document.getElementById("userInfo");
+        var userImg = document.getElementById("userImg");
+        var userName = document.getElementById("userName");
+        if (u) {
+          if (loginBtn) loginBtn.style.display = "none";
+          if (userInfo) userInfo.style.display = "flex";
+          if (userName) userName.textContent = u.displayName || u.email || "Üye";
+          if (userImg && u.photoURL) userImg.src = u.photoURL;
+          berksLog("Giriş yapıldı: " + (u.email || u.uid));
+        } else {
+          if (loginBtn) loginBtn.style.display = "flex";
+          if (userInfo) userInfo.style.display = "none";
+          berksLog("Misafir modunda.");
+        }
+      });
+
+      berksLog("Firebase aktif.");
+    } catch (e) {
+      berksLog("Firebase hatası: " + e.message);
+    }
+  </script>
+</body>
+</html>
