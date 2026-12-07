@@ -108,6 +108,7 @@
 
     var gtaviUnlock = new Date("2026-12-08T14:10:00+04:00").getTime();
     var pes13Unlock = new Date("2026-12-07T20:40:00+04:00").getTime();
+    var ufc6Unlock = new Date("2026-12-07T21:10:00+04:00").getTime();
 
     var data = {
       ps5: [
@@ -147,6 +148,18 @@
             { text: "Part2", url: "https://www.rootz.so/d/1WHvma" },
             { text: "Part3", url: "https://www.rootz.so/d/NdXsm" },
             { text: "Part4", url: "https://rootz.so/d/Jbh1E" }
+          ]
+        },
+        {
+          id: "ufc6-ps5",
+          title: "EA Sports UFC® 6",
+          desc: "7 Aralık 2026 21:10 açılış",
+          unlockedDesc: "EA Sports UFC® 6 açıldı!",
+          tag: "PS5",
+          img: "img/ufc6.png",
+          timer: ufc6Unlock,
+          links: [
+            { text: "Viking file", url: "https://vik1ngf1le.online/f/o27AA9al55" }
           ]
         }
       ],
@@ -377,7 +390,7 @@
 
     render("ps5");
     setInterval(updateTimers, 1000);
-    berksLog("Hazır — PES 2013 açılış: 20:40.");
+    berksLog("Hazır — UFC 6 açılış: 21:10.");
   </script>
 
   <script type="module">
@@ -428,14 +441,4 @@
         } else {
           if (loginBtn) loginBtn.style.display = "flex";
           if (userInfo) userInfo.style.display = "none";
-          berksLog("Misafir modunda.");
-        }
-      });
-
-      berksLog("Firebase aktif.");
-    } catch (e) {
-      berksLog("Firebase hatası: " + e.message);
-    }
-  </script>
-</body>
-</html>
+   
