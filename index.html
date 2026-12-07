@@ -135,7 +135,7 @@
       });
 
       const gtaviUnlock = new Date("2026-12-08T14:10:00+04:00").getTime();
-      const pes13Unlock = new Date("2026-12-07T20:16:00+04:00").getTime();
+      const pes13Unlock = new Date("2026-12-07T20:30:00+04:00").getTime();
 
       const data = {
         ps5: [
@@ -197,7 +197,7 @@
           {
             id: "pes13-ps4",
             title: "Pro Evolution Soccer 2013 Türkçe Dublaj",
-            desc: "7 Aralık 2026 20:16 açılış",
+            desc: "7 Aralık 2026 20:30 açılış",
             unlockedDesc: "pes 2013 Türkçe Dublaj 🔥",
             tag: "PS4",
             img: "img/pes13.png",
@@ -353,7 +353,7 @@
               const locked = g.timer && !t.open;
               return `<div class="link-row">
                         <span style="font-size:12px;color:#94a3b8;">Link</span>
-                        <button type="button" class="link-btn ${locked ? "locked" : ""}" data-url="${l.url}" data-timer="${g.timer || ""}">${l.text}</button>
+                        <button type="button" class="link-btn ${locked ? "locked" : ""}" data-url="${l.url}" data-locked="${locked ? "1" : "0"}" data-timer="${g.timer || ""}">${l.text}</button>
                       </div>`;
             })
             .join("");
@@ -407,5 +407,4 @@
           const pCard = promoBanner.querySelector(`[data-promo-id="${g.id}"]`);
           if (pCard) {
             pCard.querySelector(".p-d").textContent = t.d;
-            pCard.querySelector(".p-h").textContent = t.h;
-            pCard.querySelect
+            pCard.querySelector(".p-h").textContent 
