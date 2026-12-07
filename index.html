@@ -17,7 +17,7 @@
     .user-info img { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; }
     .btn-logout { background: #ef4444; color: #fff; border: none; padding: 4px 9px; border-radius: 6px; font-size: 12px; cursor: pointer; font-weight: 700; }
 
-    .promo-banner { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 12px; padding: 14px 20px 0; max-width: 1200px; width: 100%; margin: 0 auto; }
+    .promo-banner { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; padding: 14px 20px 0; max-width: 1200px; width: 100%; margin: 0 auto; }
     .promo-banner:empty { display: none; padding: 0; }
     .promo-card { background: linear-gradient(135deg, #172033, #111827); border: 1px solid #2d3f5e; border-radius: 12px; padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
     .promo-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
@@ -118,17 +118,26 @@
     (function () {
       const dbgBtn = document.getElementById("dbg-btn");
       const dbgBox = document.getElementById("dbg-box");
-      window.berksLog = function (m) {
+      const grid = document.getElementById("grid");
+      const promoBanner = document.getElementById("promoBanner");
+      const secTitle = document.getElementById("secTitle");
+      const catNav = document.getElementById("catNav");
+      const modal = document.getElementById("modal");
+
+      function logMsg(m) {
+        if (!dbgBox) return;
         const d = document.createElement("div");
         d.textContent = m;
         dbgBox.appendChild(d);
         dbgBox.scrollTop = dbgBox.scrollHeight;
-      };
-      window.addEventListener("error", (ev) => {
-        window.berksLog("JS Error: " + (ev.message || "unknown"));
-      });
-      window.addEventListener("unhandledrejection", (ev) => {
-        window.berksLog("Promise Error: " + (ev.reason && ev.reason.message ? ev.reason.message : ev.reason));
+      }
+      window.berksLog = logMsg;
+
+      window.addEventListener("error", function (ev) {
+        logMsg("HATA: " + (ev.message || "bilinmeyen") + " (satır: " + (ev.lineno || "-") + ")");
+        if (grid && !grid.children.length) {
+          grid.innerHTML = '<div class="empty-box">Sayfa hatası: ' + (ev.message || "script hatası") + "</div>";
+        }
       });
 
       const gtaviUnlock = new Date("2026-12-08T14:10:00+04:00").getTime();
@@ -248,7 +257,7 @@
         ios: []
       };
 
-      const allPromoGames = Object.values(data).flat().filter((g) => g.promo && g.timer);
+      const allPromoGames = Object.values(data).flat().filter(function (g) { return g.promo && g.timer; });
       const titles = {
         ps5: '<i class="fa-brands fa-playstation"></i> PS5',
         ps4: '<i class="fa-brands fa-playstation"></i> PS4',
@@ -257,12 +266,6 @@
         ios: '<i class="fa-brands fa-apple"></i> <i class="fa-solid fa-mobile-screen-button"></i> Mobile iOS'
       };
 
-      const promoBanner = document.getElementById("promoBanner");
-      const grid = document.getElementById("grid");
-      const secTitle = document.getElementById("secTitle");
-      const catNav = document.getElementById("catNav");
-      const modal = document.getElementById("modal");
-
       window.berksCurrentUser = null;
       window.berksLoginHandler = null;
       window.berksLogoutHandler = null;
@@ -270,7 +273,9 @@
       let currentCat = "ps5";
       let lastPendingIds = null;
 
-      const pad = (n) => String(Math.max(0, n)).padStart(2, "0");
+      function pad(n) {
+        return String(Math.max(0, n)).padStart(2, "0");
+      }
 
       function getTimer(target) {
         const diff = target - Date.now();
@@ -286,83 +291,89 @@
       }
 
       function renderPromo() {
-        const pending = allPromoGames.filter((g) => !getTimer(g.timer).open);
-        promoBanner.innerHTML = pending.map((g) => {
+        if (!promoBanner) return;
+        const pending = allPromoGames.filter(function (g) { return !getTimer(g.timer).open; });
+        promoBanner.innerHTML = pending.map(function (g) {
           const t = getTimer(g.timer);
-          return `
-            <div class="promo-card" data-promo-id="${g.id}">
-              <div class="promo-left">
-                <img class="promo-thumb" src="${g.img}" alt="${g.title}">
-                <div style="min-width:0;">
-                  <div class="promo-tag">YAKINDA (${g.tag})</div>
-                  <div class="promo-title">${g.title}</div>
-                </div>
-              </div>
-              <div class="promo-clock">
-                <div class="promo-unit"><span class="promo-num p-d">${t.d}</span><span class="promo-lbl">Gün</span></div>
-                <div class="promo-unit"><span class="promo-num p-h">${t.h}</span><span class="promo-lbl">Saat</span></div>
-                <div class="promo-unit"><span class="promo-num p-m">${t.m}</span><span class="promo-lbl">Dk</span></div>
-                <div class="promo-unit"><span class="promo-num p-s">${t.s}</span><span class="promo-lbl">Sn</span></div>
-              </div>
-            </div>`;
+          return (
+            '<div class="promo-card" data-promo-id="' + g.id + '">' +
+              '<div class="promo-left">' +
+                '<img class="promo-thumb" src="' + g.img + '" alt="' + g.title + '">' +
+                '<div style="min-width:0;">' +
+                  '<div class="promo-tag">YAKINDA (' + g.tag + ')</div>' +
+                  '<div class="promo-title">' + g.title + '</div>' +
+                '</div>' +
+              '</div>' +
+              '<div class="promo-clock">' +
+                '<div class="promo-unit"><span class="promo-num p-d">' + t.d + '</span><span class="promo-lbl">Gün</span></div>' +
+                '<div class="promo-unit"><span class="promo-num p-h">' + t.h + '</span><span class="promo-lbl">Saat</span></div>' +
+                '<div class="promo-unit"><span class="promo-num p-m">' + t.m + '</span><span class="promo-lbl">Dk</span></div>' +
+                '<div class="promo-unit"><span class="promo-num p-s">' + t.s + '</span><span class="promo-lbl">Sn</span></div>' +
+              '</div>' +
+            '</div>'
+          );
         }).join("");
       }
 
       function render(cat) {
-        currentCat = cat;
-        secTitle.innerHTML = titles[cat] || cat;
-        const items = data[cat] || [];
+        if (!grid) return;
+        currentCat = cat || "ps5";
+        if (secTitle) secTitle.innerHTML = titles[currentCat] || currentCat;
+        const items = data[currentCat] || [];
 
         if (!items.length) {
           grid.innerHTML = '<div class="empty-box">Bu kategoride henüz oyun yok.</div>';
           return;
         }
 
-        grid.innerHTML = items.map((g) => {
+        grid.innerHTML = items.map(function (g) {
           const t = g.timer ? getTimer(g.timer) : { open: true };
-          const descText = g.timer && t.open && g.unlockedDesc ? g.unlockedDesc : g.desc;
+          const descText = (g.timer && t.open && g.unlockedDesc) ? g.unlockedDesc : g.desc;
 
-          const timerHtml = g.timer && !t.open
-            ? `<div class="countdown-wrap">
-                 <div class="countdown-label">Açılışa qədər</div>
-                 <div class="countdown-row">
-                   <div class="cd-box"><span class="cd-num c-d">${t.d}</span><span class="cd-unit">Gün</span></div>
-                   <div class="cd-box"><span class="cd-num c-h">${t.h}</span><span class="cd-unit">Saat</span></div>
-                   <div class="cd-box"><span class="cd-num c-m">${t.m}</span><span class="cd-unit">Dk</span></div>
-                   <div class="cd-box"><span class="cd-num c-s">${t.s}</span><span class="cd-unit">Sn</span></div>
-                 </div>
-               </div>`
+          const timerHtml = (g.timer && !t.open)
+            ? ('<div class="countdown-wrap">' +
+                 '<div class="countdown-label">Açılışa qədər</div>' +
+                 '<div class="countdown-row">' +
+                   '<div class="cd-box"><span class="cd-num c-d">' + t.d + '</span><span class="cd-unit">Gün</span></div>' +
+                   '<div class="cd-box"><span class="cd-num c-h">' + t.h + '</span><span class="cd-unit">Saat</span></div>' +
+                   '<div class="cd-box"><span class="cd-num c-m">' + t.m + '</span><span class="cd-unit">Dk</span></div>' +
+                   '<div class="cd-box"><span class="cd-num c-s">' + t.s + '</span><span class="cd-unit">Sn</span></div>' +
+                 '</div>' +
+               '</div>')
             : "";
 
-          const linksHtml = (g.links || []).map((l) => {
+          const linksHtml = (g.links || []).map(function (l) {
             const locked = Boolean(g.timer && !t.open);
-            return `<div class="link-row">
-                      <span style="font-size:12px;color:#94a3b8;">Link</span>
-                      <button type="button" class="link-btn ${locked ? "locked" : ""}" data-url="${l.url}" data-timer="${g.timer || ""}">${l.text}</button>
-                    </div>`;
+            return (
+              '<div class="link-row">' +
+                '<span style="font-size:12px;color:#94a3b8;">Link</span>' +
+                '<button type="button" class="link-btn ' + (locked ? "locked" : "") + '" data-url="' + l.url + '" data-timer="' + (g.timer || "") + '">' + l.text + '</button>' +
+              '</div>'
+            );
           }).join("");
 
-          return `
-            <div class="game-card" data-game-id="${g.id}" style="background-image:url('${g.img}')">
-              <div class="card-overlay">
-                <div class="card-top">
-                  <span class="badge">${g.tag}</span>
-                  <span class="badge free">ÜCRETSİZ</span>
-                </div>
-                <div>
-                  <div class="game-title">${g.title}</div>
-                  <div class="game-desc">${descText}</div>
-                  ${timerHtml}
-                  ${linksHtml}
-                </div>
-              </div>
-            </div>`;
+          return (
+            '<div class="game-card" data-game-id="' + g.id + '" style="background-image:url(\'' + g.img + '\')">' +
+              '<div class="card-overlay">' +
+                '<div class="card-top">' +
+                  '<span class="badge">' + g.tag + '</span>' +
+                  '<span class="badge free">ÜCRETSİZ</span>' +
+                '</div>' +
+                '<div>' +
+                  '<div class="game-title">' + g.title + '</div>' +
+                  '<div class="game-desc">' + descText + '</div>' +
+                  timerHtml +
+                  linksHtml +
+                '</div>' +
+              '</div>' +
+            '</div>'
+          );
         }).join("");
       }
 
       function tick() {
-        const pending = allPromoGames.filter((g) => !getTimer(g.timer).open);
-        const idsKey = pending.map((g) => g.id).join(",");
+        const pending = allPromoGames.filter(function (g) { return !getTimer(g.timer).open; });
+        const idsKey = pending.map(function (g) { return g.id; }).join(",");
 
         if (idsKey !== lastPendingIds) {
           lastPendingIds = idsKey;
@@ -371,30 +382,13 @@
           return;
         }
 
-        pending.forEach((g) => {
+        pending.forEach(function (g) {
           const t = getTimer(g.timer);
-          const pCard = promoBanner.querySelector(`[data-promo-id="${g.id}"]`);
+          const pCard = promoBanner ? promoBanner.querySelector('[data-promo-id="' + g.id + '"]') : null;
           if (pCard) {
             pCard.querySelector(".p-d").textContent = t.d;
             pCard.querySelector(".p-h").textContent = t.h;
             pCard.querySelector(".p-m").textContent = t.m;
             pCard.querySelector(".p-s").textContent = t.s;
           }
-          const gCard = grid.querySelector(`[data-game-id="${g.id}"]`);
-          if (gCard) {
-            const dEl = gCard.querySelector(".c-d");
-            const hEl = gCard.querySelector(".c-h");
-            const mEl = gCard.querySelector(".c-m");
-            const sEl = gCard.querySelector(".c-s");
-            if (dEl) dEl.textContent = t.d;
-            if (hEl) hEl.textContent = t.h;
-            if (mEl) mEl.textContent = t.m;
-            if (sEl) sEl.textContent = t.s;
-          }
-        });
-      }
-
-      document.addEventListener("click", (e) => {
-        const target = e.target;
-
-        if (target.closest("#dbg-btn"
+          const
