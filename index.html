@@ -104,6 +104,7 @@
     var berksCurrentUser = null;
     var berksLoginHandler = null;
     var berksLogoutHandler = null;
+    var berksPendingLogin = false;
     var currentCat = "ps5";
 
     var gtaviUnlock = new Date("2026-12-08T14:10:00+04:00").getTime();
@@ -256,8 +257,13 @@
     }
 
     function berksDoLogin() {
-      if (berksLoginHandler) berksLoginHandler();
-      else alert("Google giriş servisi hazırlanıyor, tekrar bas.");
+      if (berksLoginHandler) {
+        berksPendingLogin = false;
+        berksLoginHandler();
+      } else {
+        berksPendingLogin = true;
+        berksLog("Google giriş bekleniyor...");
+      }
     }
 
     function berksDoLogout() {
@@ -390,7 +396,7 @@
 
     render("ps5");
     setInterval(updateTimers, 1000);
-    berksLog("Hazır — UFC 6 açılış: 21:10.");
+    berksLog("Hazır.");
   </script>
 
   <script type="module">
@@ -439,6 +445,4 @@
           if (userImg && u.photoURL) userImg.src = u.photoURL;
           berksLog("Giriş yapıldı: " + (u.email || u.uid));
         } else {
-          if (loginBtn) loginBtn.style.display = "flex";
-          if (userInfo) userInfo.style.display = "none";
-   
+          if (loginBtn
