@@ -75,11 +75,11 @@
   <header>
     <div class="logo"><i class="fa-solid fa-gamepad"></i> BerksWeb <span>STORE</span></div>
     <div class="auth-box">
-      <button type="button" id="loginBtn" class="btn-google"><i class="fa-brands fa-google" style="color:#ea4335;"></i> Google Giriş</button>
+      <button type="button" id="loginBtn" class="btn-google" onclick="berksDoLogin()"><i class="fa-brands fa-google" style="color:#ea4335;"></i> Google Giriş</button>
       <div id="userInfo" class="user-info">
         <img id="userImg" src="" alt="avatar">
         <span id="userName"></span>
-        <button type="button" id="logoutBtn" class="btn-logout">Çıkış</button>
+        <button type="button" id="logoutBtn" class="btn-logout" onclick="berksDoLogout()">Çıkış</button>
       </div>
     </div>
   </header>
@@ -87,11 +87,11 @@
   <section class="promo-banner" id="promoBanner"></section>
 
   <nav class="categories" id="catNav">
-    <button type="button" class="cat-btn active" data-cat="ps5"><i class="fa-brands fa-playstation"></i> PS5</button>
-    <button type="button" class="cat-btn" data-cat="ps4"><i class="fa-brands fa-playstation"></i> PS4</button>
-    <button type="button" class="cat-btn" data-cat="ps3"><i class="fa-brands fa-playstation"></i> PS3</button>
-    <button type="button" class="cat-btn" data-cat="android"><i class="fa-brands fa-android" style="color:#3ddc84;"></i> <i class="fa-solid fa-mobile-screen-button"></i> Mobile Android</button>
-    <button type="button" class="cat-btn" data-cat="ios"><i class="fa-brands fa-apple"></i> <i class="fa-solid fa-mobile-screen-button"></i> Mobile iOS</button>
+    <button type="button" class="cat-btn active" data-cat="ps5" onclick="berksSelectCat('ps5', this)"><i class="fa-brands fa-playstation"></i> PS5</button>
+    <button type="button" class="cat-btn" data-cat="ps4" onclick="berksSelectCat('ps4', this)"><i class="fa-brands fa-playstation"></i> PS4</button>
+    <button type="button" class="cat-btn" data-cat="ps3" onclick="berksSelectCat('ps3', this)"><i class="fa-brands fa-playstation"></i> PS3</button>
+    <button type="button" class="cat-btn" data-cat="android" onclick="berksSelectCat('android', this)"><i class="fa-brands fa-android" style="color:#3ddc84;"></i> <i class="fa-solid fa-mobile-screen-button"></i> Mobile Android</button>
+    <button type="button" class="cat-btn" data-cat="ios" onclick="berksSelectCat('ios', this)"><i class="fa-brands fa-apple"></i> <i class="fa-solid fa-mobile-screen-button"></i> Mobile iOS</button>
   </nav>
 
   <main>
@@ -99,296 +99,316 @@
     <div class="games-grid" id="grid"></div>
   </main>
 
-  <div class="modal-bg" id="modal">
+  <div class="modal-bg" id="modal" onclick="if(event.target===this)berksCloseModal()">
     <div class="modal-card">
       <i class="fa-solid fa-lock" style="font-size:34px;color:#f59e0b;"></i>
       <h3>Giriş Gerekli</h3>
       <p>Linkleri açmak için Google hesabınla giriş yapmalısın.</p>
       <div class="modal-btns">
-        <button type="button" id="cancelModal" class="btn-cancel">Kapat</button>
-        <button type="button" id="modalLogin" class="btn-google"><i class="fa-brands fa-google" style="color:#ea4335;"></i> Google Giriş</button>
+        <button type="button" class="btn-cancel" onclick="berksCloseModal()">Kapat</button>
+        <button type="button" class="btn-google" onclick="berksDoLogin()"><i class="fa-brands fa-google" style="color:#ea4335;"></i> Google Giriş</button>
       </div>
     </div>
   </div>
 
-  <button type="button" id="dbg-btn">Log</button>
+  <button type="button" id="dbg-btn" onclick="berksToggleLog()">Log</button>
   <div id="dbg-box"></div>
 
   <script>
-    (function () {
-      const dbgBtn = document.getElementById("dbg-btn");
-      const dbgBox = document.getElementById("dbg-box");
-      const grid = document.getElementById("grid");
-      const promoBanner = document.getElementById("promoBanner");
-      const secTitle = document.getElementById("secTitle");
-      const catNav = document.getElementById("catNav");
-      const modal = document.getElementById("modal");
+    var berksCurrentUser = null;
+    var berksLoginHandler = null;
+    var berksLogoutHandler = null;
+    var currentCat = "ps5";
+    var lastPendingIds = null;
 
-      function logMsg(m) {
-        if (!dbgBox) return;
-        const d = document.createElement("div");
-        d.textContent = m;
-        dbgBox.appendChild(d);
-        dbgBox.scrollTop = dbgBox.scrollHeight;
-      }
-      window.berksLog = logMsg;
+    var gtaviUnlock = new Date("2026-12-08T14:10:00+04:00").getTime();
+    var pes13Unlock = new Date("2026-12-07T20:30:00+04:00").getTime();
 
-      window.addEventListener("error", function (ev) {
-        logMsg("HATA: " + (ev.message || "bilinmeyen") + " (satır: " + (ev.lineno || "-") + ")");
-        if (grid && !grid.children.length) {
-          grid.innerHTML = '<div class="empty-box">Sayfa hatası: ' + (ev.message || "script hatası") + "</div>";
+    var data = {
+      ps5: [
+        {
+          id: "gtavi",
+          title: "Grand Theft Auto VI",
+          desc: "8 Dekabr 2026 14:10 açılış",
+          unlockedDesc: "Grand Theft Auto VI açıldı!",
+          tag: "PS5",
+          img: "img/GTAVI.png",
+          timer: gtaviUnlock,
+          promo: true,
+          links: [
+            { text: "Oyun 🎮", url: "https://vik1ngf1le.online/f/yS718PNbbC" },
+            { text: "Kstuff", url: "https://github.com/EchoStretch/kstuff-ng/releases/tag/v1.04" }
+          ]
+        },
+        {
+          id: "wolverine",
+          title: "Marvel Wolverine",
+          desc: "PS5 sürümü (PPSA03671)",
+          tag: "PS5",
+          img: "img/wol.png",
+          timer: null,
+          promo: false,
+          links: [
+            { text: "FileDitchFiles", url: "https://fileditchfiles.st/alpha33/af9469aafc18f63096b3/PPSA03671-Compressed.7z" }
+          ]
+        },
+        {
+          id: "mafia-old-country",
+          title: "Mafia The Old Country",
+          desc: "PS5 sürümü — Part 1–4",
+          tag: "PS5",
+          img: "img/mafiaps5.png",
+          timer: null,
+          promo: false,
+          links: [
+            { text: "Part 1", url: "https://www.rootz.so/d/1SG4v2" },
+            { text: "Part2", url: "https://www.rootz.so/d/1WHvma" },
+            { text: "Part3", url: "https://www.rootz.so/d/NdXsm" },
+            { text: "Part4", url: "https://rootz.so/d/Jbh1E" }
+          ]
         }
-      });
+      ],
+      ps4: [
+        {
+          id: "blur-ps4",
+          title: "Blur PS4 Pc Port (Türkçe)",
+          desc: "PS4 sürümü (01.09 PKG)",
+          tag: "PS4",
+          img: "img/blur.png",
+          timer: null,
+          promo: false,
+          links: [
+            { text: "MediaFire", url: "https://www.mediafire.com/file/5nln99h2ygq0dfh/BLUR_PS4_%E2%98%85-TR-%E2%98%85_Mcpsp.com_01.09.pkg/file?action=check" }
+          ]
+        },
+        {
+          id: "pes13-ps4",
+          title: "Pro Evolution Soccer 2013 Türkçe Dublaj",
+          desc: "7 Aralık 2026 20:30 açılış",
+          unlockedDesc: "pes 2013 Türkçe Dublaj 🔥",
+          tag: "PS4",
+          img: "img/pes13.png",
+          timer: pes13Unlock,
+          promo: true,
+          links: [
+            { text: "BuzzHeavier", url: "https://buzzheavier.com/ioqk5yovontf" }
+          ]
+        }
+      ],
+      ps3: [
+        {
+          id: "granny-ps3",
+          title: "Granny PlayStation® 3 Edition",
+          desc: "PS3 sürümü",
+          tag: "PS3",
+          img: "img/gran.png",
+          timer: null,
+          promo: false,
+          links: [
+            { text: "BUZZHEAVIER", url: "https://buzzheavier.com/4czrtkrifa9q" }
+          ]
+        },
+        {
+          id: "subway-surfers-ps3",
+          title: "Subway Surfers PlayStation®3 Edition",
+          desc: "PS3 sürümü",
+          tag: "PS3",
+          img: "img/sum.png",
+          timer: null,
+          promo: false,
+          links: [
+            { text: "BUZZHEAVIER", url: "https://buzzheavier.com/d6lxco9bbci9" }
+          ]
+        }
+      ],
+      android: [
+        {
+          id: "gta5",
+          title: "GTA 5",
+          desc: "Mobile Android sürümü",
+          tag: "Android",
+          img: "img/AndroidGTA5.png",
+          timer: null,
+          promo: false,
+          links: [
+            { text: "DataNodes", url: "https://datanodes.to/qgdyxzkuk8cz/GTA5-lite-five-star-port-android-unpackgames.com.7z" }
+          ]
+        }
+      ],
+      ios: []
+    };
 
-      const gtaviUnlock = new Date("2026-12-08T14:10:00+04:00").getTime();
-      const pes13Unlock = new Date("2026-12-07T20:30:00+04:00").getTime();
+    var allPromoGames = [data.ps5[0], data.ps4[1]];
+    var titles = {
+      ps5: '<i class="fa-brands fa-playstation"></i> PS5',
+      ps4: '<i class="fa-brands fa-playstation"></i> PS4',
+      ps3: '<i class="fa-brands fa-playstation"></i> PS3',
+      android: '<i class="fa-brands fa-android" style="color:#3ddc84;"></i> <i class="fa-solid fa-mobile-screen-button"></i> Mobile Android',
+      ios: '<i class="fa-brands fa-apple"></i> <i class="fa-solid fa-mobile-screen-button"></i> Mobile iOS'
+    };
 
-      const data = {
-        ps5: [
-          {
-            id: "gtavi",
-            title: "Grand Theft Auto VI",
-            desc: "8 Dekabr 2026 14:10 açılış",
-            unlockedDesc: "Grand Theft Auto VI açıldı!",
-            tag: "PS5",
-            img: "img/GTAVI.png",
-            timer: gtaviUnlock,
-            promo: true,
-            links: [
-              { text: "Oyun 🎮", url: "https://vik1ngf1le.online/f/yS718PNbbC" },
-              { text: "Kstuff", url: "https://github.com/EchoStretch/kstuff-ng/releases/tag/v1.04" }
-            ]
-          },
-          {
-            id: "wolverine",
-            title: "Marvel Wolverine",
-            desc: "PS5 sürümü (PPSA03671)",
-            tag: "PS5",
-            img: "img/wol.png",
-            timer: null,
-            promo: false,
-            links: [
-              { text: "FileDitchFiles", url: "https://fileditchfiles.st/alpha33/af9469aafc18f63096b3/PPSA03671-Compressed.7z" }
-            ]
-          },
-          {
-            id: "mafia-old-country",
-            title: "Mafia The Old Country",
-            desc: "PS5 sürümü — Part 1–4",
-            tag: "PS5",
-            img: "img/mafiaps5.png",
-            timer: null,
-            promo: false,
-            links: [
-              { text: "Part 1", url: "https://www.rootz.so/d/1SG4v2" },
-              { text: "Part2", url: "https://www.rootz.so/d/1WHvma" },
-              { text: "Part3", url: "https://www.rootz.so/d/NdXsm" },
-              { text: "Part4", url: "https://rootz.so/d/Jbh1E" }
-            ]
-          }
-        ],
-        ps4: [
-          {
-            id: "blur-ps4",
-            title: "Blur PS4 Pc Port (Türkçe)",
-            desc: "PS4 sürümü (01.09 PKG)",
-            tag: "PS4",
-            img: "img/blur.png",
-            timer: null,
-            promo: false,
-            links: [
-              { text: "MediaFire", url: "https://www.mediafire.com/file/5nln99h2ygq0dfh/BLUR_PS4_%E2%98%85-TR-%E2%98%85_Mcpsp.com_01.09.pkg/file?action=check" }
-            ]
-          },
-          {
-            id: "pes13-ps4",
-            title: "Pro Evolution Soccer 2013 Türkçe Dublaj",
-            desc: "7 Aralık 2026 20:30 açılış",
-            unlockedDesc: "pes 2013 Türkçe Dublaj 🔥",
-            tag: "PS4",
-            img: "img/pes13.png",
-            timer: pes13Unlock,
-            promo: true,
-            links: [
-              { text: "BuzzHeavier", url: "https://buzzheavier.com/ioqk5yovontf" }
-            ]
-          }
-        ],
-        ps3: [
-          {
-            id: "granny-ps3",
-            title: "Granny PlayStation® 3 Edition",
-            desc: "PS3 sürümü",
-            tag: "PS3",
-            img: "img/gran.png",
-            timer: null,
-            promo: false,
-            links: [
-              { text: "BUZZHEAVIER", url: "https://buzzheavier.com/4czrtkrifa9q" }
-            ]
-          },
-          {
-            id: "subway-surfers-ps3",
-            title: "Subway Surfers PlayStation®3 Edition",
-            desc: "PS3 sürümü",
-            tag: "PS3",
-            img: "img/sum.png",
-            timer: null,
-            promo: false,
-            links: [
-              { text: "BUZZHEAVIER", url: "https://buzzheavier.com/d6lxco9bbci9" }
-            ]
-          }
-        ],
-        android: [
-          {
-            id: "gta5",
-            title: "GTA 5",
-            desc: "Mobile Android sürümü",
-            tag: "Android",
-            img: "img/AndroidGTA5.png",
-            timer: null,
-            promo: false,
-            links: [
-              { text: "DataNodes", url: "https://datanodes.to/qgdyxzkuk8cz/GTA5-lite-five-star-port-android-unpackgames.com.7z" }
-            ]
-          }
-        ],
-        ios: []
+    function berksLog(m) {
+      var box = document.getElementById("dbg-box");
+      if (!box) return;
+      var d = document.createElement("div");
+      d.textContent = m;
+      box.appendChild(d);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function berksToggleLog() {
+      var box = document.getElementById("dbg-box");
+      if (box) box.style.display = box.style.display === "block" ? "none" : "block";
+    }
+
+    function berksCloseModal() {
+      var m = document.getElementById("modal");
+      if (m) m.style.display = "none";
+    }
+
+    function berksDoLogin() {
+      if (berksLoginHandler) berksLoginHandler();
+      else alert("Google giriş servisi hazırlanıyor, 2 saniye sonra tekrar bas.");
+    }
+
+    function berksDoLogout() {
+      if (berksLogoutHandler) berksLogoutHandler();
+    }
+
+    function berksSelectCat(cat, btnEl) {
+      var btns = document.querySelectorAll(".cat-btn");
+      for (var i = 0; i < btns.length; i++) btns[i].classList.remove("active");
+      if (btnEl) btnEl.classList.add("active");
+      render(cat);
+    }
+
+    function berksOpenLink(url, tm) {
+      var tNum = Number(tm);
+      if (tNum && Date.now() < tNum) {
+        alert("Bu oyun henüz açılmadı!");
+        return;
+      }
+      if (!berksCurrentUser) {
+        var m = document.getElementById("modal");
+        if (m) m.style.display = "flex";
+        return;
+      }
+      window.open(url, "_blank", "noopener,noreferrer");
+    }
+
+    function pad(n) {
+      var s = String(Math.max(0, n));
+      return s.length < 2 ? "0" + s : s;
+    }
+
+    function getTimer(target) {
+      var diff = target - Date.now();
+      if (diff <= 0) return { open: true, d: "00", h: "00", m: "00", s: "00" };
+      var sec = Math.floor(diff / 1000);
+      return {
+        open: false,
+        d: pad(Math.floor(sec / 86400)),
+        h: pad(Math.floor((sec % 86400) / 3600)),
+        m: pad(Math.floor((sec % 3600) / 60)),
+        s: pad(sec % 60)
       };
+    }
 
-      const allPromoGames = Object.values(data).flat().filter(function (g) { return g.promo && g.timer; });
-      const titles = {
-        ps5: '<i class="fa-brands fa-playstation"></i> PS5',
-        ps4: '<i class="fa-brands fa-playstation"></i> PS4',
-        ps3: '<i class="fa-brands fa-playstation"></i> PS3',
-        android: '<i class="fa-brands fa-android" style="color:#3ddc84;"></i> <i class="fa-solid fa-mobile-screen-button"></i> Mobile Android',
-        ios: '<i class="fa-brands fa-apple"></i> <i class="fa-solid fa-mobile-screen-button"></i> Mobile iOS'
-      };
-
-      window.berksCurrentUser = null;
-      window.berksLoginHandler = null;
-      window.berksLogoutHandler = null;
-
-      let currentCat = "ps5";
-      let lastPendingIds = null;
-
-      function pad(n) {
-        return String(Math.max(0, n)).padStart(2, "0");
-      }
-
-      function getTimer(target) {
-        const diff = target - Date.now();
-        if (diff <= 0) return { open: true, d: "00", h: "00", m: "00", s: "00" };
-        const sec = Math.floor(diff / 1000);
-        return {
-          open: false,
-          d: pad(Math.floor(sec / 86400)),
-          h: pad(Math.floor((sec % 86400) / 3600)),
-          m: pad(Math.floor((sec % 3600) / 60)),
-          s: pad(sec % 60)
-        };
-      }
-
-      function renderPromo() {
-        if (!promoBanner) return;
-        const pending = allPromoGames.filter(function (g) { return !getTimer(g.timer).open; });
-        promoBanner.innerHTML = pending.map(function (g) {
-          const t = getTimer(g.timer);
-          return (
-            '<div class="promo-card" data-promo-id="' + g.id + '">' +
-              '<div class="promo-left">' +
-                '<img class="promo-thumb" src="' + g.img + '" alt="' + g.title + '">' +
-                '<div style="min-width:0;">' +
-                  '<div class="promo-tag">YAKINDA (' + g.tag + ')</div>' +
-                  '<div class="promo-title">' + g.title + '</div>' +
-                '</div>' +
+    function renderPromo() {
+      var promoBanner = document.getElementById("promoBanner");
+      if (!promoBanner) return;
+      var html = "";
+      for (var i = 0; i < allPromoGames.length; i++) {
+        var g = allPromoGames[i];
+        var t = getTimer(g.timer);
+        if (t.open) continue;
+        html +=
+          '<div class="promo-card" data-promo-id="' + g.id + '">' +
+            '<div class="promo-left">' +
+              '<img class="promo-thumb" src="' + g.img + '" alt="' + g.title + '">' +
+              '<div style="min-width:0;">' +
+                '<div class="promo-tag">YAKINDA (' + g.tag + ')</div>' +
+                '<div class="promo-title">' + g.title + '</div>' +
               '</div>' +
-              '<div class="promo-clock">' +
-                '<div class="promo-unit"><span class="promo-num p-d">' + t.d + '</span><span class="promo-lbl">Gün</span></div>' +
-                '<div class="promo-unit"><span class="promo-num p-h">' + t.h + '</span><span class="promo-lbl">Saat</span></div>' +
-                '<div class="promo-unit"><span class="promo-num p-m">' + t.m + '</span><span class="promo-lbl">Dk</span></div>' +
-                '<div class="promo-unit"><span class="promo-num p-s">' + t.s + '</span><span class="promo-lbl">Sn</span></div>' +
-              '</div>' +
-            '</div>'
-          );
-        }).join("");
+            '</div>' +
+            '<div class="promo-clock">' +
+              '<div class="promo-unit"><span class="promo-num p-d">' + t.d + '</span><span class="promo-lbl">Gün</span></div>' +
+              '<div class="promo-unit"><span class="promo-num p-h">' + t.h + '</span><span class="promo-lbl">Saat</span></div>' +
+              '<div class="promo-unit"><span class="promo-num p-m">' + t.m + '</span><span class="promo-lbl">Dk</span></div>' +
+              '<div class="promo-unit"><span class="promo-num p-s">' + t.s + '</span><span class="promo-lbl">Sn</span></div>' +
+            '</div>' +
+          '</div>';
+      }
+      promoBanner.innerHTML = html;
+    }
+
+    function render(cat) {
+      var grid = document.getElementById("grid");
+      var secTitle = document.getElementById("secTitle");
+      if (!grid) return;
+      currentCat = cat || "ps5";
+      if (secTitle) secTitle.innerHTML = titles[currentCat] || currentCat;
+      var items = data[currentCat] || [];
+
+      if (!items.length) {
+        grid.innerHTML = '<div class="empty-box">Bu kategoride henüz oyun yok.</div>';
+        return;
       }
 
-      function render(cat) {
-        if (!grid) return;
-        currentCat = cat || "ps5";
-        if (secTitle) secTitle.innerHTML = titles[currentCat] || currentCat;
-        const items = data[currentCat] || [];
+      var html = "";
+      for (var i = 0; i < items.length; i++) {
+        var g = items[i];
+        var t = g.timer ? getTimer(g.timer) : { open: true };
+        var descText = (g.timer && t.open && g.unlockedDesc) ? g.unlockedDesc : g.desc;
 
-        if (!items.length) {
-          grid.innerHTML = '<div class="empty-box">Bu kategoride henüz oyun yok.</div>';
-          return;
+        var timerHtml = (g.timer && !t.open)
+          ? ('<div class="countdown-wrap">' +
+               '<div class="countdown-label">Açılışa qədər</div>' +
+               '<div class="countdown-row">' +
+                 '<div class="cd-box"><span class="cd-num c-d">' + t.d + '</span><span class="cd-unit">Gün</span></div>' +
+                 '<div class="cd-box"><span class="cd-num c-h">' + t.h + '</span><span class="cd-unit">Saat</span></div>' +
+                 '<div class="cd-box"><span class="cd-num c-m">' + t.m + '</span><span class="cd-unit">Dk</span></div>' +
+                 '<div class="cd-box"><span class="cd-num c-s">' + t.s + '</span><span class="cd-unit">Sn</span></div>' +
+               '</div>' +
+             '</div>')
+          : "";
+
+        var linksHtml = "";
+        for (var j = 0; j < g.links.length; j++) {
+          var l = g.links[j];
+          var locked = Boolean(g.timer && !t.open);
+          linksHtml +=
+            '<div class="link-row">' +
+              '<span style="font-size:12px;color:#94a3b8;">Link</span>' +
+              '<button type="button" class="link-btn ' + (locked ? "locked" : "") + '" onclick="berksOpenLink(\'' + l.url + '\',\'' + (g.timer || "") + '\')">' + l.text + '</button>' +
+            '</div>';
         }
 
-        grid.innerHTML = items.map(function (g) {
-          const t = g.timer ? getTimer(g.timer) : { open: true };
-          const descText = (g.timer && t.open && g.unlockedDesc) ? g.unlockedDesc : g.desc;
-
-          const timerHtml = (g.timer && !t.open)
-            ? ('<div class="countdown-wrap">' +
-                 '<div class="countdown-label">Açılışa qədər</div>' +
-                 '<div class="countdown-row">' +
-                   '<div class="cd-box"><span class="cd-num c-d">' + t.d + '</span><span class="cd-unit">Gün</span></div>' +
-                   '<div class="cd-box"><span class="cd-num c-h">' + t.h + '</span><span class="cd-unit">Saat</span></div>' +
-                   '<div class="cd-box"><span class="cd-num c-m">' + t.m + '</span><span class="cd-unit">Dk</span></div>' +
-                   '<div class="cd-box"><span class="cd-num c-s">' + t.s + '</span><span class="cd-unit">Sn</span></div>' +
-                 '</div>' +
-               '</div>')
-            : "";
-
-          const linksHtml = (g.links || []).map(function (l) {
-            const locked = Boolean(g.timer && !t.open);
-            return (
-              '<div class="link-row">' +
-                '<span style="font-size:12px;color:#94a3b8;">Link</span>' +
-                '<button type="button" class="link-btn ' + (locked ? "locked" : "") + '" data-url="' + l.url + '" data-timer="' + (g.timer || "") + '">' + l.text + '</button>' +
-              '</div>'
-            );
-          }).join("");
-
-          return (
-            '<div class="game-card" data-game-id="' + g.id + '" style="background-image:url(\'' + g.img + '\')">' +
-              '<div class="card-overlay">' +
-                '<div class="card-top">' +
-                  '<span class="badge">' + g.tag + '</span>' +
-                  '<span class="badge free">ÜCRETSİZ</span>' +
-                '</div>' +
-                '<div>' +
-                  '<div class="game-title">' + g.title + '</div>' +
-                  '<div class="game-desc">' + descText + '</div>' +
-                  timerHtml +
-                  linksHtml +
-                '</div>' +
+        html +=
+          '<div class="game-card" data-game-id="' + g.id + '" style="background-image:url(\'' + g.img + '\')">' +
+            '<div class="card-overlay">' +
+              '<div class="card-top">' +
+                '<span class="badge">' + g.tag + '</span>' +
+                '<span class="badge free">ÜCRETSİZ</span>' +
               '</div>' +
-            '</div>'
-          );
-        }).join("");
+              '<div>' +
+                '<div class="game-title">' + g.title + '</div>' +
+                '<div class="game-desc">' + descText + '</div>' +
+                timerHtml +
+                linksHtml +
+              '</div>' +
+            '</div>' +
+          '</div>';
       }
+      grid.innerHTML = html;
+    }
 
-      function tick() {
-        const pending = allPromoGames.filter(function (g) { return !getTimer(g.timer).open; });
-        const idsKey = pending.map(function (g) { return g.id; }).join(",");
+    function tick() {
+      var ids = [];
+      for (var i = 0; i < allPromoGames.length; i++) {
+        if (!getTimer(allPromoGames[i].timer).open) ids.push(allPromoGames[i].id);
+      }
+      var idsKey = ids.join(",");
 
-        if (idsKey !== lastPendingIds) {
-          lastPendingIds = idsKey;
-          renderPromo();
-          render(currentCat);
-          return;
-        }
-
-        pending.forEach(function (g) {
-          const t = getTimer(g.timer);
-          const pCard = promoBanner ? promoBanner.querySelector('[data-promo-id="' + g.id + '"]') : null;
-          if (pCard) {
-            pCard.querySelector(".p-d").textContent = t.d;
-            pCard.querySelector(".p-h").textContent = t.h;
-            pCard.querySelector(".p-m").textContent = t.m;
-            pCard.querySelector(".p-s").textContent = t.s;
-          }
-          const
+      if (idsKey !== lastPendingIds) {
+        lastPendi
