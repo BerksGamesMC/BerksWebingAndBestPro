@@ -12,10 +12,8 @@
     .logo { font-size: 20px; font-weight: 800; color: #38bdf8; display: flex; align-items: center; gap: 8px; }
     .logo span { font-size: 11px; background: #10b981; color: #fff; padding: 2px 7px; border-radius: 10px; }
     .auth-box { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .btn-email { background: #2563eb; color: #fff; border: none; padding: 8px 13px; border-radius: 8px; font-weight: 700; font-size: 13px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
-    .btn-google { background: #fff; color: #111827; border: none; padding: 8px 13px; border-radius: 8px; font-weight: 700; font-size: 13px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+    .btn-email { background: #2563eb; color: #fff; border: none; padding: 8px 14px; border-radius: 8px; font-weight: 700; font-size: 13px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
     .user-info { display: none; align-items: center; gap: 8px; background: #1c2433; padding: 5px 10px; border-radius: 20px; font-size: 13px; }
-    .user-info img { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; }
     .btn-logout { background: #ef4444; color: #fff; border: none; padding: 4px 9px; border-radius: 6px; font-size: 12px; cursor: pointer; font-weight: 700; }
 
     .categories { display: flex; gap: 10px; padding: 16px 20px; overflow-x: auto; }
@@ -50,11 +48,10 @@
 
     .modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 999; justify-content: center; align-items: center; padding: 16px; }
     .modal-card { background: #161e2e; border: 1px solid #334155; border-radius: 14px; padding: 24px; max-width: 390px; width: 100%; text-align: center; }
-    .modal-card h3 { margin: 10px 0 8px; font-size: 19px; }
-    .modal-card p { font-size: 13px; color: #94a3b8; margin-bottom: 14px; line-height: 1.45; }
-    .modal-btns { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+    .modal-card h3 { margin: 10px 0 12px; font-size: 19px; }
+    .modal-card p { font-size: 13px; color: #94a3b8; margin-bottom: 16px; line-height: 1.45; }
+    .modal-btns { display: flex; gap: 8px; justify-content: center; }
     .btn-cancel { background: #334155; color: #fff; border: none; padding: 8px 14px; border-radius: 8px; cursor: pointer; font-weight: 700; font-size: 13px; }
-    .btn-ext { background: #2563eb; color: #fff; border: none; padding: 8px 12px; border-radius: 8px; cursor: pointer; font-weight: 700; font-size: 13px; }
 
     .auth-tabs { display: flex; gap: 8px; margin-bottom: 14px; }
     .auth-tab { flex: 1; padding: 8px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #94a3b8; font-weight: 700; font-size: 13px; cursor: pointer; }
@@ -73,9 +70,7 @@
     <div class="logo"><i class="fa-solid fa-gamepad"></i> BerksWeb <span>STORE</span></div>
     <div class="auth-box">
       <button type="button" id="emailAuthBtn" class="btn-email" onclick="berksOpenAuthModal('login')"><i class="fa-solid fa-envelope"></i> Giriş / Kayıt</button>
-      <button type="button" id="loginBtn" class="btn-google" onclick="berksDoLogin()"><i class="fa-brands fa-google" style="color:#ea4335;"></i> Google Giriş</button>
       <div id="userInfo" class="user-info">
-        <img id="userImg" src="" alt="avatar" onerror="this.style.display='none'">
         <span id="userName"></span>
         <button type="button" id="logoutBtn" class="btn-logout" onclick="berksDoLogout()">Çıkış</button>
       </div>
@@ -111,7 +106,6 @@
       </form>
       <div class="modal-btns">
         <button type="button" class="btn-cancel" onclick="berksCloseAuthModal()">Kapat</button>
-        <button type="button" class="btn-google" onclick="berksDoLogin()"><i class="fa-brands fa-google" style="color:#ea4335;"></i> Google</button>
       </div>
     </div>
   </div>
@@ -120,12 +114,10 @@
     <div class="modal-card">
       <i class="fa-solid fa-lock" style="font-size:34px;color:#f59e0b;"></i>
       <h3>Giriş Gerekli</h3>
-      <p id="modalText">Linkleri açmak için e-posta/şifre veya Google hesabınla giriş yapmalısın.</p>
+      <p>Linkleri açmak için e-posta ve şifrenle giriş yap veya kayıt ol.</p>
       <div class="modal-btns">
         <button type="button" class="btn-cancel" onclick="berksCloseModal()">Kapat</button>
         <button type="button" class="btn-email" onclick="berksCloseModal();berksOpenAuthModal('login');"><i class="fa-solid fa-envelope"></i> Giriş / Kayıt</button>
-        <button type="button" class="btn-google" onclick="berksDoLogin()"><i class="fa-brands fa-google" style="color:#ea4335;"></i> Google</button>
-        <button type="button" class="btn-ext" onclick="berksOpenInChrome()">Chrome'da Aç</button>
       </div>
     </div>
   </div>
@@ -135,12 +127,9 @@
 
   <script>
     var berksCurrentUser = null;
-    var berksLoginHandler = null;
     var berksLogoutHandler = null;
     var berksEmailLoginHandler = null;
     var berksEmailSignupHandler = null;
-    var berksPendingLogin = false;
-    var berksPendingLogged = false;
     var berksAuthMode = "login";
     var currentCat = "ps5";
 
@@ -350,26 +339,6 @@
       }
     }
 
-    function berksOpenInChrome() {
-      var url = window.location.href || "https://berksweb.vercel.app";
-      var clean = url.replace(/^https?:\/\//i, "");
-      window.location.href = "intent://" + clean + "#Intent;scheme=https;package=com.android.chrome;end";
-    }
-
-    function berksDoLogin() {
-      if (berksLoginHandler) {
-        berksPendingLogin = false;
-        berksPendingLogged = false;
-        berksLoginHandler();
-      } else {
-        berksPendingLogin = true;
-        if (!berksPendingLogged) {
-          berksPendingLogged = true;
-          berksLog("Google giriş bekleniyor...");
-        }
-      }
-    }
-
     function berksDoLogout() {
       if (berksLogoutHandler) berksLogoutHandler();
     }
@@ -388,4 +357,54 @@
         return;
       }
       if (!berksCurrentUser) {
-      
+        var m = document.getElementById("modal");
+        if (m) m.style.display = "flex";
+        return;
+      }
+      window.open(url, "_blank", "noopener,noreferrer");
+    }
+
+    function pad(n) {
+      var s = String(Math.max(0, n));
+      return s.length < 2 ? "0" + s : s;
+    }
+
+    function getTimer(target) {
+      var diff = target - Date.now();
+      if (diff <= 0) return { open: true, d: "00", h: "00", m: "00", s: "00" };
+      var sec = Math.floor(diff / 1000);
+      return {
+        open: false,
+        d: pad(Math.floor(sec / 86400)),
+        h: pad(Math.floor((sec % 86400) / 3600)),
+        m: pad(Math.floor((sec % 3600) / 60)),
+        s: pad(sec % 60)
+      };
+    }
+
+    function render(cat) {
+      var grid = document.getElementById("grid");
+      var secTitle = document.getElementById("secTitle");
+      if (!grid) return;
+      currentCat = cat || "ps5";
+      if (secTitle) secTitle.innerHTML = titles[currentCat] || currentCat;
+      var items = data[currentCat] || [];
+
+      if (!items.length) {
+        grid.innerHTML = '<div class="empty-box">Bu kategoride henüz oyun yok.</div>';
+        return;
+      }
+
+      var html = "";
+      for (var i = 0; i < items.length; i++) {
+        var g = items[i];
+        var t = g.timer ? getTimer(g.timer) : { open: true };
+        var descText = (g.timer && t.open && g.unlockedDesc) ? g.unlockedDesc : g.desc;
+
+        var timerHtml = (g.timer && !t.open)
+          ? ('<div class="countdown-wrap">' +
+               '<div class="countdown-label">Açılışa qədər</div>' +
+               '<div class="countdown-row">' +
+                 '<div class="cd-box"><span class="cd-num c-d">' + t.d + '</span><span class="cd-unit">Gün</span></div>' +
+                 '<div class="cd-box"><span class="cd-num c-h">' + t.h + '</span><span class="cd-unit">Saat</span></div>' +
+                 '<div class="cd-box"><sp
