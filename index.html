@@ -126,6 +126,12 @@
   <div id="dbg-box"></div>
 
   <script>
+    window.addEventListener("error", function (ev) {
+      if (typeof berksLog === "function") {
+        berksLog("JS Xəta: " + (ev && ev.message ? ev.message : "naməlum"));
+      }
+    });
+
     var berksCurrentUser = null;
     var berksLogoutHandler = null;
     var berksEmailLoginHandler = null;
@@ -406,5 +412,4 @@
             ? ('<div class="countdown-wrap">' +
                  '<div class="countdown-label">Açılışa qədər</div>' +
                  '<div class="countdown-row">' +
-                   '<div class="cd-box"><span class="cd-num c-d">' + t.d + '</span><span class="cd-unit">Gün</span></div>' +
-                   '<div class="cd-box"><span class="cd-num c-h">' + t.h + '</span><span class="cd-unit">Saat</sp
+                   '<div class="cd-box"><span c
