@@ -8,7 +8,7 @@
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
     body { background: #0b0e14; color: #fff; min-height: 100vh; display: flex; flex-direction: column; }
-    header { background: #131823; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #1f293a; }
+    header { background: #131823; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #1f293a; gap: 10px; }
     .logo { font-size: 20px; font-weight: 800; color: #38bdf8; display: flex; align-items: center; gap: 8px; }
     .logo span { font-size: 11px; background: #10b981; color: #fff; padding: 2px 7px; border-radius: 10px; }
     .auth-box { display: flex; align-items: center; gap: 10px; }
@@ -17,16 +17,16 @@
     .user-info img { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; }
     .btn-logout { background: #ef4444; color: #fff; border: none; padding: 4px 9px; border-radius: 6px; font-size: 12px; cursor: pointer; font-weight: 700; }
 
-    .promo-banner { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; padding: 14px 20px 0; max-width: 1200px; width: 100%; margin: 0 auto; }
+    .promo-banner { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 12px; padding: 14px 20px 0; max-width: 1200px; width: 100%; margin: 0 auto; }
     .promo-banner:empty { display: none; padding: 0; }
-    .promo-card { background: linear-gradient(135deg, #172033, #111827); border: 1px solid #2d3f5e; border-radius: 12px; padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .promo-card { background: linear-gradient(135deg, #172033, #111827); border: 1px solid #2d3f5e; border-radius: 12px; padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
     .promo-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
     .promo-thumb { width: 46px; height: 46px; border-radius: 8px; object-fit: cover; border: 1px solid #334155; flex-shrink: 0; background: #1e293b; }
-    .promo-tag { font-size: 10px; font-weight: 800; color: #38bdf8; text-transform: uppercase; letter-spacing: 0.4px; }
+    .promo-tag { font-size: 10px; font-weight: 800; color: #38bdf8; text-transform: uppercase; }
     .promo-title { font-size: 14px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .promo-clock { display: flex; align-items: center; gap: 5px; flex-shrink: 0; font-weight: 800; }
-    .promo-unit { background: #0f172a; border: 1px solid #3b82f6; border-radius: 6px; padding: 4px 7px; min-width: 44px; text-align: center; }
-    .promo-num { display: block; font-size: 13px; color: #38bdf8; }
+    .promo-clock { display: flex; align-items: center; gap: 4px; flex-shrink: 0; font-weight: 800; }
+    .promo-unit { background: #0f172a; border: 1px solid #3b82f6; border-radius: 6px; padding: 4px 6px; min-width: 38px; text-align: center; }
+    .promo-num { display: block; font-size: 12px; color: #38bdf8; }
     .promo-lbl { display: block; font-size: 9px; color: #cbd5e1; }
 
     .categories { display: flex; gap: 10px; padding: 16px 20px; overflow-x: auto; }
@@ -48,9 +48,9 @@
 
     .countdown-wrap { background: rgba(15,23,42,0.92); border: 1px solid #334155; border-radius: 10px; padding: 10px; margin-bottom: 10px; text-align: center; }
     .countdown-label { font-size: 12px; color: #94a3b8; margin-bottom: 6px; }
-    .countdown-row { display: flex; justify-content: center; align-items: center; gap: 8px; font-weight: 800; }
-    .cd-box { background: #1e293b; border: 1px solid #3b82f6; border-radius: 7px; padding: 5px 10px; min-width: 58px; }
-    .cd-num { display: block; font-size: 17px; color: #38bdf8; }
+    .countdown-row { display: flex; justify-content: center; align-items: center; gap: 6px; font-weight: 800; }
+    .cd-box { background: #1e293b; border: 1px solid #3b82f6; border-radius: 7px; padding: 5px 8px; min-width: 48px; }
+    .cd-num { display: block; font-size: 15px; color: #38bdf8; }
     .cd-unit { display: block; font-size: 10px; color: #cbd5e1; }
 
     .link-row { display: flex; justify-content: space-between; align-items: center; background: rgba(15,23,42,0.9); border: 1px solid #334155; border-radius: 9px; padding: 9px 12px; margin-top: 7px; }
@@ -118,9 +118,6 @@
     (function () {
       const dbgBtn = document.getElementById("dbg-btn");
       const dbgBox = document.getElementById("dbg-box");
-      dbgBtn.addEventListener("click", () => {
-        dbgBox.style.display = dbgBox.style.display === "block" ? "none" : "block";
-      });
       window.berksLog = function (m) {
         const d = document.createElement("div");
         d.textContent = m;
@@ -263,8 +260,8 @@
       const promoBanner = document.getElementById("promoBanner");
       const grid = document.getElementById("grid");
       const secTitle = document.getElementById("secTitle");
+      const catNav = document.getElementById("catNav");
       const modal = document.getElementById("modal");
-      const cancelModal = document.getElementById("cancelModal");
 
       window.berksCurrentUser = null;
       window.berksLoginHandler = null;
@@ -277,48 +274,43 @@
 
       function getTimer(target) {
         const diff = target - Date.now();
-        if (diff <= 0) return { open: true, d: "00", h: "00", s: "00" };
+        if (diff <= 0) return { open: true, d: "00", h: "00", m: "00", s: "00" };
         const sec = Math.floor(diff / 1000);
         return {
           open: false,
           d: pad(Math.floor(sec / 86400)),
           h: pad(Math.floor((sec % 86400) / 3600)),
+          m: pad(Math.floor((sec % 3600) / 60)),
           s: pad(sec % 60)
         };
       }
 
       function renderPromo() {
         const pending = allPromoGames.filter((g) => !getTimer(g.timer).open);
-        promoBanner.innerHTML = "";
-
-        pending.forEach((g) => {
+        promoBanner.innerHTML = pending.map((g) => {
           const t = getTimer(g.timer);
-          const item = document.createElement("div");
-          item.className = "promo-card";
-          item.dataset.promoId = g.id;
-          item.innerHTML = `
-            <div class="promo-left">
-              <img class="promo-thumb" src="${g.img}" alt="${g.title}">
-              <div style="min-width:0;">
-                <div class="promo-tag">YAKINDA (${g.tag})</div>
-                <div class="promo-title">${g.title}</div>
+          return `
+            <div class="promo-card" data-promo-id="${g.id}">
+              <div class="promo-left">
+                <img class="promo-thumb" src="${g.img}" alt="${g.title}">
+                <div style="min-width:0;">
+                  <div class="promo-tag">YAKINDA (${g.tag})</div>
+                  <div class="promo-title">${g.title}</div>
+                </div>
               </div>
-            </div>
-            <div class="promo-clock">
-              <div class="promo-unit"><span class="promo-num p-d">${t.d}</span><span class="promo-lbl">Gün</span></div>
-              <span>|</span>
-              <div class="promo-unit"><span class="promo-num p-h">${t.h}</span><span class="promo-lbl">Saat</span></div>
-              <span>|</span>
-              <div class="promo-unit"><span class="promo-num p-s">${t.s}</span><span class="promo-lbl">Saniye</span></div>
+              <div class="promo-clock">
+                <div class="promo-unit"><span class="promo-num p-d">${t.d}</span><span class="promo-lbl">Gün</span></div>
+                <div class="promo-unit"><span class="promo-num p-h">${t.h}</span><span class="promo-lbl">Saat</span></div>
+                <div class="promo-unit"><span class="promo-num p-m">${t.m}</span><span class="promo-lbl">Dk</span></div>
+                <div class="promo-unit"><span class="promo-num p-s">${t.s}</span><span class="promo-lbl">Sn</span></div>
+              </div>
             </div>`;
-          promoBanner.appendChild(item);
-        });
+        }).join("");
       }
 
       function render(cat) {
         currentCat = cat;
-        secTitle.innerHTML = titles[cat];
-        grid.innerHTML = "";
+        secTitle.innerHTML = titles[cat] || cat;
         const items = data[cat] || [];
 
         if (!items.length) {
@@ -326,69 +318,46 @@
           return;
         }
 
-        items.forEach((g) => {
+        grid.innerHTML = items.map((g) => {
           const t = g.timer ? getTimer(g.timer) : { open: true };
           const descText = g.timer && t.open && g.unlockedDesc ? g.unlockedDesc : g.desc;
-
-          const card = document.createElement("div");
-          card.className = "game-card";
-          card.dataset.gameId = g.id;
-          card.style.backgroundImage = `url("${g.img}")`;
 
           const timerHtml = g.timer && !t.open
             ? `<div class="countdown-wrap">
                  <div class="countdown-label">Açılışa qədər</div>
                  <div class="countdown-row">
                    <div class="cd-box"><span class="cd-num c-d">${t.d}</span><span class="cd-unit">Gün</span></div>
-                   <span>|</span>
                    <div class="cd-box"><span class="cd-num c-h">${t.h}</span><span class="cd-unit">Saat</span></div>
-                   <span>|</span>
-                   <div class="cd-box"><span class="cd-num c-s">${t.s}</span><span class="cd-unit">Saniye</span></div>
+                   <div class="cd-box"><span class="cd-num c-m">${t.m}</span><span class="cd-unit">Dk</span></div>
+                   <div class="cd-box"><span class="cd-num c-s">${t.s}</span><span class="cd-unit">Sn</span></div>
                  </div>
                </div>`
             : "";
 
-          const linksHtml = g.links
-            .map((l) => {
-              const locked = g.timer && !t.open;
-              return `<div class="link-row">
-                        <span style="font-size:12px;color:#94a3b8;">Link</span>
-                        <button type="button" class="link-btn ${locked ? "locked" : ""}" data-url="${l.url}" data-locked="${locked ? "1" : "0"}" data-timer="${g.timer || ""}">${l.text}</button>
-                      </div>`;
-            })
-            .join("");
+          const linksHtml = (g.links || []).map((l) => {
+            const locked = Boolean(g.timer && !t.open);
+            return `<div class="link-row">
+                      <span style="font-size:12px;color:#94a3b8;">Link</span>
+                      <button type="button" class="link-btn ${locked ? "locked" : ""}" data-url="${l.url}" data-timer="${g.timer || ""}">${l.text}</button>
+                    </div>`;
+          }).join("");
 
-          card.innerHTML = `
-            <div class="card-overlay">
-              <div class="card-top">
-                <span class="badge">${g.tag}</span>
-                <span class="badge free">ÜCRETSİZ</span>
-              </div>
-              <div>
-                <div class="game-title">${g.title}</div>
-                <div class="game-desc">${descText}</div>
-                ${timerHtml}
-                ${linksHtml}
+          return `
+            <div class="game-card" data-game-id="${g.id}" style="background-image:url('${g.img}')">
+              <div class="card-overlay">
+                <div class="card-top">
+                  <span class="badge">${g.tag}</span>
+                  <span class="badge free">ÜCRETSİZ</span>
+                </div>
+                <div>
+                  <div class="game-title">${g.title}</div>
+                  <div class="game-desc">${descText}</div>
+                  ${timerHtml}
+                  ${linksHtml}
+                </div>
               </div>
             </div>`;
-
-          card.querySelectorAll(".link-btn").forEach((b) => {
-            b.addEventListener("click", () => {
-              const tm = Number(b.dataset.timer);
-              if (tm && Date.now() < tm) {
-                alert("Bu oyun henüz açılmadı!");
-                return;
-              }
-              if (!window.berksCurrentUser) {
-                modal.style.display = "flex";
-                return;
-              }
-              window.open(b.dataset.url, "_blank", "noopener,noreferrer");
-            });
-          });
-
-          grid.appendChild(card);
-        });
+        }).join("");
       }
 
       function tick() {
@@ -407,4 +376,25 @@
           const pCard = promoBanner.querySelector(`[data-promo-id="${g.id}"]`);
           if (pCard) {
             pCard.querySelector(".p-d").textContent = t.d;
-            pCard.querySelector(".p-h").textContent 
+            pCard.querySelector(".p-h").textContent = t.h;
+            pCard.querySelector(".p-m").textContent = t.m;
+            pCard.querySelector(".p-s").textContent = t.s;
+          }
+          const gCard = grid.querySelector(`[data-game-id="${g.id}"]`);
+          if (gCard) {
+            const dEl = gCard.querySelector(".c-d");
+            const hEl = gCard.querySelector(".c-h");
+            const mEl = gCard.querySelector(".c-m");
+            const sEl = gCard.querySelector(".c-s");
+            if (dEl) dEl.textContent = t.d;
+            if (hEl) hEl.textContent = t.h;
+            if (mEl) mEl.textContent = t.m;
+            if (sEl) sEl.textContent = t.s;
+          }
+        });
+      }
+
+      document.addEventListener("click", (e) => {
+        const target = e.target;
+
+        if (target.closest("#dbg-btn"
