@@ -48,11 +48,12 @@
     .empty-box { grid-column: 1 / -1; text-align: center; padding: 45px 15px; background: #131823; border-radius: 14px; border: 1px dashed #2d3748; color: #94a3b8; }
 
     .modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 999; justify-content: center; align-items: center; padding: 16px; }
-    .modal-card { background: #161e2e; border: 1px solid #334155; border-radius: 14px; padding: 24px; max-width: 380px; width: 100%; text-align: center; }
+    .modal-card { background: #161e2e; border: 1px solid #334155; border-radius: 14px; padding: 24px; max-width: 390px; width: 100%; text-align: center; }
     .modal-card h3 { margin: 10px 0 8px; font-size: 19px; }
-    .modal-card p { font-size: 13px; color: #94a3b8; margin-bottom: 18px; }
-    .modal-btns { display: flex; gap: 10px; justify-content: center; }
-    .btn-cancel { background: #334155; color: #fff; border: none; padding: 8px 14px; border-radius: 8px; cursor: pointer; font-weight: 700; }
+    .modal-card p { font-size: 13px; color: #94a3b8; margin-bottom: 14px; line-height: 1.45; }
+    .modal-btns { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+    .btn-cancel { background: #334155; color: #fff; border: none; padding: 8px 14px; border-radius: 8px; cursor: pointer; font-weight: 700; font-size: 13px; }
+    .btn-ext { background: #2563eb; color: #fff; border: none; padding: 8px 12px; border-radius: 8px; cursor: pointer; font-weight: 700; font-size: 13px; }
 
     #dbg-btn { position: fixed; bottom: 10px; right: 10px; background: #1e293b; color: #38bdf8; border: 1px solid #38bdf8; padding: 5px 9px; border-radius: 7px; font-size: 11px; cursor: pointer; z-index: 1000; }
     #dbg-box { display: none; position: fixed; bottom: 42px; right: 10px; width: 320px; max-height: 180px; overflow-y: auto; background: #090d16; border: 1px solid #334155; border-radius: 8px; padding: 8px; font-family: monospace; font-size: 11px; color: #34d399; z-index: 1000; }
@@ -89,10 +90,11 @@
     <div class="modal-card">
       <i class="fa-solid fa-lock" style="font-size:34px;color:#f59e0b;"></i>
       <h3>Giriş Gerekli</h3>
-      <p>Linkleri açmak için Google hesabınla giriş yapmalısın.</p>
+      <p id="modalText">Linkleri açmak için Google hesabınla giriş yapmalısın. Google girişi uygulama içi tarayıcıda engellenirse Chrome'da aç.</p>
       <div class="modal-btns">
         <button type="button" class="btn-cancel" onclick="berksCloseModal()">Kapat</button>
         <button type="button" class="btn-google" onclick="berksDoLogin()"><i class="fa-brands fa-google" style="color:#ea4335;"></i> Google Giriş</button>
+        <button type="button" class="btn-ext" onclick="berksOpenInChrome()">Chrome'da Aç</button>
       </div>
     </div>
   </div>
@@ -257,6 +259,12 @@
       if (m) m.style.display = "none";
     }
 
+    function berksOpenInChrome() {
+      var url = window.location.href || "https://berksweb.vercel.app";
+      var clean = url.replace(/^https?:\/\//i, "");
+      window.location.href = "intent://" + clean + "#Intent;scheme=https;package=com.android.chrome;end";
+    }
+
     function berksDoLogin() {
       if (berksLoginHandler) {
         berksPendingLogin = false;
@@ -410,7 +418,7 @@
     (function () {
       try {
         if (!window.firebase) {
-          berksLog("Firebase SDK yüklenemedi (ağ/webview engeli).");
+          berksLog("Firebase SDK yüklenemedi.");
           return;
         }
         var firebaseConfig = {
@@ -429,21 +437,4 @@
         berksLoginHandler = function () {
           auth.signInWithPopup(provider).then(function () {
             berksCloseModal();
-          }).catch(function (e) {
-            berksLog("Popup hatası: " + (e && e.message ? e.message : e));
-            if (e && (e.code === "auth/popup-blocked" || e.code === "auth/operation-not-supported-in-this-environment")) {
-              auth.signInWithRedirect(provider);
-            } else {
-              alert("Giriş hatası: " + (e && e.message ? e.message : e));
-            }
-          });
-        };
-
-        berksLogoutHandler = function () {
-          auth.signOut();
-        };
-
-        auth.onAuthStateChanged(function (u) {
-          berksCurrentUser = u;
-          var loginBtn = document.getElementById("loginBtn");
-        
+         
