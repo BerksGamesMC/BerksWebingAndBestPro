@@ -135,7 +135,7 @@
 
     var gtaviUnlock = new Date("2026-12-08T14:10:00+04:00").getTime();
     var pes13Unlock = new Date("2026-12-07T20:40:00+04:00").getTime();
-    var ufc6Unlock = new Date("2026-12-07T21:10:00+04:00").getTime();
+    var ufc6Unlock = new Date("2026-12-07T22:00:00+04:00").getTime();
 
     var data = {
       ps5: [
@@ -180,7 +180,7 @@
         {
           id: "ufc6-ps5",
           title: "EA Sports UFC® 6",
-          desc: "7 Aralık 2026 21:10 açılış",
+          desc: "7 Aralık 2026 22:00 açılış",
           unlockedDesc: "EA Sports UFC® 6 açıldı!",
           tag: "PS5",
           img: "img/ufc6.png",
@@ -383,28 +383,28 @@
     }
 
     function render(cat) {
-      var grid = document.getElementById("grid");
-      var secTitle = document.getElementById("secTitle");
-      if (!grid) return;
-      currentCat = cat || "ps5";
-      if (secTitle) secTitle.innerHTML = titles[currentCat] || currentCat;
-      var items = data[currentCat] || [];
+      try {
+        var grid = document.getElementById("grid");
+        var secTitle = document.getElementById("secTitle");
+        if (!grid) return;
+        currentCat = cat || "ps5";
+        if (secTitle) secTitle.innerHTML = titles[currentCat] || currentCat;
+        var items = data[currentCat] || [];
 
-      if (!items.length) {
-        grid.innerHTML = '<div class="empty-box">Bu kategoride henüz oyun yok.</div>';
-        return;
-      }
+        if (!items.length) {
+          grid.innerHTML = '<div class="empty-box">Bu kategoride henüz oyun yok.</div>';
+          return;
+        }
 
-      var html = "";
-      for (var i = 0; i < items.length; i++) {
-        var g = items[i];
-        var t = g.timer ? getTimer(g.timer) : { open: true };
-        var descText = (g.timer && t.open && g.unlockedDesc) ? g.unlockedDesc : g.desc;
+        var html = "";
+        for (var i = 0; i < items.length; i++) {
+          var g = items[i];
+          var t = g.timer ? getTimer(g.timer) : { open: true };
+          var descText = (g.timer && t.open && g.unlockedDesc) ? g.unlockedDesc : g.desc;
 
-        var timerHtml = (g.timer && !t.open)
-          ? ('<div class="countdown-wrap">' +
-               '<div class="countdown-label">Açılışa qədər</div>' +
-               '<div class="countdown-row">' +
-                 '<div class="cd-box"><span class="cd-num c-d">' + t.d + '</span><span class="cd-unit">Gün</span></div>' +
-                 '<div class="cd-box"><span class="cd-num c-h">' + t.h + '</span><span class="cd-unit">Saat</span></div>' +
-                 '<div class="cd-box"><sp
+          var timerHtml = (g.timer && !t.open)
+            ? ('<div class="countdown-wrap">' +
+                 '<div class="countdown-label">Açılışa qədər</div>' +
+                 '<div class="countdown-row">' +
+                   '<div class="cd-box"><span class="cd-num c-d">' + t.d + '</span><span class="cd-unit">Gün</span></div>' +
+                   '<div class="cd-box"><span class="cd-num c-h">' + t.h + '</span><span class="cd-unit">Saat</sp
